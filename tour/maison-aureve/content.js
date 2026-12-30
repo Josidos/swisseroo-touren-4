@@ -1,3 +1,30 @@
+// Eigene Wörter der fünf Etagen. Die bestehenden Übersetzungen der anderen Rundgänge bleiben unberührt.
+(() => {
+  const sprache = window.SWI.l;
+  const extra = {
+    'Tap a floor to explore': ['Etage antippen', 'Touchez un étage', 'Tocchi un piano'],
+    'Full-floor possibilities with a double aspect over the avenue and the courtyard.': ['Eine Wohnung über die ganze Etage ist möglich, mit Blick zur Strasse und zum Innenhof.', 'Un appartement par étage est possible, avec vue sur l’avenue et la cour.', 'È possibile riunire il piano in un unico appartamento con vista sul viale e sul cortile.'],
+    'Full-floor configurations': ['Ganze Etage möglich', 'Possibilité de réunir tout l’étage', 'Possibilità di occupare l’intero piano'],
+    'Two planted terraces': ['Zwei begrünte Terrassen', 'Deux terrasses végétalisées', 'Due terrazze piantumate'],
+    'Private lift lobby': ['Privater Liftvorraum', 'Palier d’ascenseur privé', 'Atrio privato dell’ascensore'],
+    'The upper level, held under the roof line with a continuous terrace along the west façade.': ['Das oberste Geschoss liegt unter dem Dach. Die Terrasse erstreckt sich über die gesamte Westfassade.', 'Au dernier étage, la terrasse longe toute la façade ouest sous la toiture.', 'All’ultimo piano, la terrazza si estende lungo l’intera facciata ovest.'],
+    'Wrap-around terrace': ['Umlaufende Terrasse', 'Terrasse périphérique', 'Terrazza perimetrale'],
+    'Double-height glazed corner': ['Verglaste Ecke über zwei Geschosse', 'Angle vitré sur deux niveaux', 'Angolo vetrato a doppia altezza'],
+    'City and sea outlook': ['Blick auf Stadt und Meer', 'Vue sur la ville et la mer', 'Vista sulla città e sul mare'],
+    'Lobby — not part of the visit': ['Eingangshalle ausserhalb des Rundgangs', 'Hall hors visite', 'Atrio escluso dalla visita'],
+    'Revenir à la cuisine': ['Zurück zur Küche', 'Revenir à la cuisine', 'Tornare in cucina', 'Back to the kitchen'],
+    'Fin de la visite · Revenez au séjour': ['Ende des Rundgangs · Zurück über die Küche', 'Fin de la visite · Retour par la cuisine', 'Fine della visita · Ritorno dalla cucina', 'End of the tour · Return through the kitchen'],
+    'Touchez une zone pour explorer': ['Markierten Bereich antippen', 'Touchez une zone à explorer', 'Tocchi una zona da esplorare', 'Tap a marked area to explore'],
+    'Touchez la porte pour découvrir le sanitaire': ['Tür zum Bad antippen', 'Touchez la porte de la salle de bains', 'Tocchi la porta del bagno', 'Tap the bathroom door'],
+    'Visite de l\'appartement': ['Wohnungsbesichtigung', 'Visite de l’appartement', 'Visita dell’appartamento', 'Apartment tour'],
+    'Contrôles de la visite': ['Rundgang steuern', 'Commandes de visite', 'Comandi della visita', 'Tour controls']
+  };
+  const i = ['de', 'fr', 'it', 'en'].indexOf(sprache);
+  for (const [key, values] of Object.entries(extra)) {
+    if (values[i]) window.SWI_T[key] = values[i];
+  }
+})();
+
 /* ═══════════════════════════════════════════════════════════════
    THE RESIDENCE — COPY DECK
    Every visitor-facing string lives here. Edit text only; no code.

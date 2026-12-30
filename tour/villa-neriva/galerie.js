@@ -236,54 +236,6 @@
       });
     });
   }
-  function keepGalleryReady() {
-    const pictures = Array.from(document.querySelectorAll(".pmedia img,.next img"));
-    function release(img) {
-      if (img.dataset.src) {
-        if (img.dataset.srcset) img.srcset = img.dataset.srcset;
-        img.src = img.dataset.src;
-        delete img.dataset.src;
-        delete img.dataset.srcset;
-      }
-      if (img.loading === "lazy") img.loading = "eager";
-    }
-    let i = 0;
-    const finish = () => {
-      if (i === pictures.length) return;
-      const img = pictures[i++];
-      if (img.dataset.src) img.fetchPriority = "low";
-      release(img);
-      window.setTimeout(finish, 125);
-    };
-    window.setTimeout(finish, 1650);
-    let scheduled = false;
-    const check = () => {
-      scheduled = false;
-      let pending = 0;
-      for (const img of pictures) {
-        if (!img.dataset.src) continue;
-        const box = img.getBoundingClientRect();
-        if (box.top > innerHeight * 2.5 || box.bottom < -1.5 * innerHeight) {
-          pending++;
-          continue;
-        }
-        release(img);
-      }
-      if (!pending) {
-        window.removeEventListener("scroll", schedule);
-        window.removeEventListener("resize", schedule);
-      }
-    };
-    function schedule() {
-      if (!scheduled) {
-        scheduled = true;
-        requestAnimationFrame(check);
-      }
-    }
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    check();
-  }
   function attachControls() {
     for (const v of document.querySelectorAll("video")) {
       let wake2 = function() {
@@ -417,6 +369,8 @@
       el.focus({ preventScroll: true });
     };
     window.swJump = jump;
+    window.swStop=()=>lenis?.stop(); window.swStart=()=>lenis?.start();
+    window.swPosition=y=>lenis?(lenis.resize(),lenis.scrollTo(y,{immediate:true,force:true})):scrollTo({top:y,behavior:"instant"});
     const destination = location.hash.slice(1);
     if (/^(galerie|film-[1-3])$/.test(destination)) jump(destination);
     const next = document.querySelector("a.next");
@@ -427,11 +381,11 @@
     });
   }
   async function enter() {
-    initLenis();
+    try { initLenis(); } catch { lenis=null; }
     const intro = new Promise((resolve) => requestAnimationFrame(() => resolve()));
     await initPage(intro);
     project();
-    keepGalleryReady();
+
     attachControls();
     ScrollTrigger.refresh();
   }

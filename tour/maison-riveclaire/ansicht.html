@@ -1,1 +1,325 @@
-<!doctype html><html lang="de" data-tour="mirror"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maison Riveclaire</title><meta name="robots" content="noindex"><style>.swnav{align-items:flex-start}.swnav button{font-family:F,Familjen,Arial,sans-serif!important;min-height:2.75rem}@media(max-width:52rem){.swnav{top:10px!important;bottom:auto!important}}</style><script>navigator.getGamepads||(navigator.getGamepads=()=>[])</script><link rel="stylesheet" href="./raum.css"><style>html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#17141f}button:focus-visible{outline:3px solid #ffb37a!important;outline-offset:2px}</style><script src="./sprache.js"></script></head><body><script type="module">import{startTour}from './raum.js';const options={ui:true,noanim:true,renderer:'webgl',lang:'en',exposeGlobals:true};window.sse={options,settings:null};startTour(document.body,options);</script></body></html>
+<!doctype html><html lang="de" data-tour="mirror"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maison Riveclaire</title><meta name="robots" content="noindex"><style>.swnav{align-items:flex-start}.swnav button{font-family:F,Familjen,Arial,sans-serif!important;min-height:2.75rem}@media(max-width:52rem){.swnav{top:10px!important;bottom:auto!important}}</style><script>navigator.getGamepads||(navigator.getGamepads=()=>[])</script><link rel="stylesheet" href="./raum.css"><style>html,body{margin:0;height:100%;width:100%;overflow:hidden;background:#17141f}button:focus-visible{outline:3px solid #ffb37a!important;outline-offset:2px}#swWait{position:absolute;inset:0;z-index:2147483600;display:grid;place-items:center;overflow:hidden;background:#181520;opacity:1;transition:opacity .24s ease}
+#swWait[hidden]{display:none}#swWait.clear{opacity:0;pointer-events:none}
+#swWait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#swWait span,#swWait button{z-index:1;position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:9px 16px;font:500 14px/1.3 system-ui,sans-serif;letter-spacing:.005em;background:#15131ae8;color:#fff;border:1px solid #fff5;border-radius:25px;box-sizing:border-box}
+#swWait button{cursor:pointer;min-height:44px;min-width:44px}
+#swWait button:focus-visible{outline:3px solid #ffb37a}
+@media(prefers-reduced-motion:reduce){#swWait{transition:none}}</style><script src="./sprache.js"></script><style>body .gx-hs{width:44px;height:44px;margin:-22px 0 0 -22px}body .gx-hs::before{inset:15px}body .gx-hs::after{inset:7px}body .tour-door,body .sse-panelButton,body .sse-controlButton{min-height:44px;min-width:44px;box-sizing:border-box}body .sse-viewer .sse-controlsWrap>.sse-buttonsContainer{gap:3px;flex-wrap:wrap;row-gap:4px}@media(max-width:390px){body .sse-viewer .sse-controlsWrap{left:4px;right:4px}}body .gx-btn,body .gx-end .gx-btn,body .gx-actions .gx-btn{min-height:44px;min-width:44px;justify-content:center;box-sizing:border-box;touch-action:manipulation}body .gx-actions{gap:5px} @media(max-width:420px){body .gx-actions{top:10px;right:9px;max-width:calc(100% - 130px)}}</style><script>window.riveTexte={"@9843b198":"@7b0ead1b","@ec9339c0":"@6327ae9d","@b73f3cb9":"@0cfe56fc","@d1c4fca7":"@80769e84"}</script><link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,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"><style>html.im-rahmen header:has(#rooms){justify-content:center;gap:8px;padding:4px 10px;background:#17141f}
+.im-rahmen header:has(#rooms)>div{display:none}
+header label[for=rooms]{font-size:14px}
+header #rive-liste{color:#ffdaa8;background:#302c3a;border:1px solid #b89a76;font-size:14px;padding-inline:14px}
+header #rive-liste:disabled{color:#efe6db;border-color:#655948;opacity:.8;cursor:progress}
+header select#rooms{width:184px}
+header #rive-liste:hover:not(:disabled){background:#443d4b}
+#rive-info{padding:0 22px 16px;border-radius:16px;box-shadow:0 12px 56px #0006;max-height:86dvh;max-width:min(94vw,485px);width:100%;overscroll-behavior:contain;color:white;border:1px solid #756759;background:#17141f;font-size:16px;line-height:1.4}
+#rive-info::backdrop{background:#0a0911b8}
+#rive-info>div:first-child{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;background:#17141f;padding:10px 0;border-bottom:1px solid #ffffff38}
+#rive-info h2{font-size:20px;margin:0}
+#rive-info h3{font-size:16px;margin:18px 0 2px;color:#ffcc99}
+#rive-info p{margin:0}
+#rive-info[aria-labelledby=hilfe-titel]{box-sizing:border-box;margin:auto;font-family:system-ui,sans-serif}
+#rive-info[aria-labelledby=hilfe-titel] p{margin-top:12px}
+#rive-info[aria-labelledby=hilfe-titel] button{border:0;border-radius:50%;color:#17141f;background:#ffb37a;cursor:pointer}
+#rive-info button{width:44px;height:44px;padding:0;font:23px Arial}
+body .gx-hs:focus-visible{outline:3px solid #fff!important;outline-offset:0;box-shadow:0 0 0 5px #17141f}
+body .gx-hs:not([data-visible=true]),body .tour-door:not([data-visible=true]){visibility:hidden}
+body .tour-door{bottom:calc(102px + max(16px,env(safe-area-inset-bottom)))}
+body .sse-viewer .sse-controlsWrap>.sse-timelineContainer{height:44px}
+body .sse-viewer .sse-controlsWrap>.sse-timelineContainer>.sse-handle{top:23px}
+@media(max-width:370px){
+  body .tour-door{bottom:calc(150px + max(16px,env(safe-area-inset-bottom)))}
+}
+@media(max-height:240px){
+  body .tour-door{left:10px;transform:none!important;padding-inline:14px;max-width:48vw}
+}
+body .tour-door,body .gx-actions .gx-btn{min-height:44px}
+body .sse-buttonGroup .sse-controlButton{min-height:44px;min-width:44px}
+body .gx-card{box-sizing:border-box;max-height:calc(100% - 24px);overflow:auto}
+body .gx-card button{width:44px;height:44px;top:2px;right:2px;padding:13px}
+body .gx-card h3{margin-right:32px}
+body .sse-viewer .sse-settingsPanel{background:#17141ff7;bottom:max(115px,calc(100px + env(safe-area-inset-bottom)));box-sizing:border-box;max-height:calc(100% - 121px);max-width:calc(100% - 32px);overflow:auto}
+body .sse-viewer .sse-settingsPanel .sse-settingsRow>button,body .sse-viewer .sse-settingsPanel .sse-settingsRow>div{min-height:44px;min-width:44px;color:#f4eee7;box-sizing:border-box}
+body [role=switch]:focus-visible,body [role=slider]:focus-visible{outline:3px solid #ffb37a;outline-offset:0;background:#17141f}
+body .sse-viewer .sse-controlsWrap:focus-within{opacity:1;visibility:visible}
+@media(max-width:370px){
+  body .sse-viewer .sse-settingsPanel{bottom:158px;max-height:calc(100% - 166px)}
+  body .sse-viewer .sse-settingsPanel .sse-settingsRow>button{padding-inline:10px}
+}
+body #swWait button{min-height:44px}
+@media(max-width:530px){
+  header:has(#rooms){flex-wrap:wrap}
+  header label[for=rooms]{display:none}
+  header select#rooms{font-size:13px;width:min(53vw,172px)}
+  header #rive-liste{font-size:13px;padding-inline:10px}
+}
+@media(max-width:360px){
+  html.im-rahmen header:has(#rooms){padding-inline:4px;gap:5px}
+  header select#rooms{width:54vw}
+}
+@media(prefers-reduced-motion:reduce){
+  body .gx-hs:after,body .gx-hs:before,body .tour-door,body .gx-actions,body .gx-btn,body .gx-card,body .sse-controlsWrap{transition:none!important;animation:none!important}
+}
+</style></head><body><div id="swWait"><img alt="" loading="eager" fetchpriority="high" decoding="sync"><span role="status"></span><button type="button" hidden></button></div><script type="module">const params=new URLSearchParams(location.search),ii=Math.max(0,['de','fr','it','en'].indexOf(params.get('l'))),card=document.getElementById('swWait'),load=card.querySelector('span'),again=card.querySelector('button');
+const pics={"A":"./blick-A.jpg","B":"./blick-B.jpg","C":"./blick-C.jpg","D":"./blick-D.jpg"};if(params.get('zone')==='D-1'){card.querySelector('img').hidden=true}else card.querySelector('img').src=pics[params.get('room')]||pics.A;
+const idle=params.get('zone')==='D-1'?['Reduit · 3D lädt','Réduit · Chargement 3D','Ripostiglio · Caricamento 3D','Utility room · Loading 3D'][ii]:['Vorschau · 3D lädt','Aperçu · Chargement 3D','Anteprima · Caricamento 3D','Preview · Loading 3D'][ii];
+again.textContent=['Vorschau · 3D erneut laden','Aperçu · Recharger la 3D','Anteprima · Ricaricare il 3D','Preview · Retry 3D'][ii];
+again.onclick=()=>location.reload();
+let timer,done=false,hide=0;
+function retry(){if(!done){load.hidden=true;again.hidden=false}}
+window.riveLaden=wert=>{
+ if(done||!Number.isFinite(wert))return;
+ load.hidden=false;again.hidden=true;
+ load.textContent=idle+' · '+Math.floor(wert)+' %';
+ clearTimeout(timer);timer=setTimeout(retry,35000)
+};
+function waiting(){clearTimeout(timer);clearTimeout(hide);done=false;card.hidden=false;card.classList.remove('clear');again.hidden=true;load.hidden=false;load.textContent=idle;timer=setTimeout(retry,35000)}
+function finish(){if(done)return;done=true;clearTimeout(timer);card.classList.add('clear');hide=setTimeout(()=>card.hidden=true,260)}
+document.addEventListener('webglcontextlost',e=>{e.preventDefault();waiting();retry()},true);
+waiting();
+const light=matchMedia('(pointer:coarse)').matches||innerWidth<850;window.swLight=light;
+function supported(){try{const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2');if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true}catch{return false}}
+let attempts=0,resizeDelay=0;
+function sample(){
+ const app=window.app;if(!app?.graphicsDevice?.canvas)return;
+ const canvas=app.graphicsDevice.canvas;
+ try{
+  const temp=document.createElement('canvas');temp.width=20;temp.height=12;
+  const ctx=temp.getContext('2d');ctx.drawImage(canvas,0,0,20,12);
+  const data=ctx.getImageData(0,0,20,12).data;
+  let min=255,max=0,n=0;
+  for(let i=0;i<data.length;i+=4){
+   const y=(data[i]+data[i+1]+data[i+2])/3;
+   min=Math.min(min,y);max=Math.max(max,y);if(y>32&&data[i+3]>50)n++
+  }
+  if(n>15&&max-min>12){document.documentElement.dataset.frame='drawn';finish();return}
+ }catch{}
+ if(++attempts<10)setTimeout(()=>{if(!done){app.once('frameend',sample);app.renderNextFrame=true}},260);
+}
+function resize(){const app=window.app;if(!app?.graphicsDevice)return;app.renderNextFrame=true;
+ clearTimeout(resizeDelay);resizeDelay=setTimeout(()=>{if(!done){attempts=0;app.once('frameend',sample)}app.renderNextFrame=true},300)}
+window.firstFrame=()=>{attempts=0;sample();resize()};
+addEventListener('resize',resize);addEventListener('pageshow',resize);addEventListener('orientationchange',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize()});
+document.addEventListener('webglcontextrestored',resize,true);
+if(supported()){const options={ui:true,noanim:true,renderer:'webgl',lang:'en',exposeGlobals:true};window.sse={options,settings:null};import('./raum.js?v=q23').then(m=>m.startTour(document.body,options)).catch(retry)}else retry();
+</script><script>(() => {
+  'use strict';
+  const id='maison-riveclaire', pfad='/demo/'+id+'/';
+  const nr=Math.max(0,['de','fr','it','en'].indexOf(document.documentElement.lang.toLowerCase().slice(0,2)));
+  const sprache=['de','fr','it','en'][nr], von=(...werte)=>werte[nr];
+  const titel=von('Einrichtung','Mobilier','Arredi','Furnishings');
+  const adresse=new URL(location.href);
+  const raum=code=>typeof code==='string'&&/^[ABCD]$/.test(code);
+  function ort(p){
+    const wert=new URLSearchParams();
+    if(!raum(p.get('room')))return wert;
+    wert.set('room',p.get('room'));
+    const bild=p.get('view')||'',t=bild.split(',');
+    if(t.length===6 && t.every(a=>/^-?\d{1,4}(?:\.\d{1,6})?$/.test(a))){
+      wert.set('view',bild);
+      const zone=p.get('zone');
+      if(zone && /^[A-D]-[A-D0-9]{1,3}$/.test(zone))wert.set('zone',zone);
+    }
+    return wert;
+  }
+  const stand=()=>ort(new URLSearchParams(location.hash.slice(1))).toString();
+  const zeige=()=>document.querySelectorAll('.sprachen a').forEach(a=>a.hash=stand());
+  const bild=document.getElementById('bild'),aussen=document.querySelector('iframe[data-src]');
+  if(aussen && !bild){
+    const ziel=new URL(aussen.dataset.src,location.href);
+    for(const [name,wert] of new URLSearchParams(stand()))ziel.searchParams.set(name,wert);
+    aussen.dataset.src=ziel.href;
+    zeige();
+    addEventListener('message',e=>{
+      if(e.source!==aussen.contentWindow || e.origin!==ziel.origin || e.data?.projekt!==id)return;
+      const neu=ort(new URLSearchParams(e.data.ansicht)).toString();
+      if(!neu || neu===stand())return;
+      history.pushState(null,'',location.pathname+location.search+'#'+neu);
+      zeige();
+    });
+    addEventListener('popstate',()=>{
+      zeige();
+      aussen.contentWindow?.postMessage({projekt:id,zeigen:stand()||'room=A'},ziel.origin);
+    });
+    return;
+  }
+  const menue=document.getElementById('rooms');
+  if(menue && bild){
+    const rahmen=document.referrer && new URL(document.referrer).origin;
+    const zuHause=parent!==window && (rahmen===location.origin || ['https://swisseroo.ch','https://www.swisseroo.ch'].includes(rahmen));
+    const element=(typ,text)=>{const e=document.createElement(typ);e.textContent=text;return e};
+    const kopf=menue.parentElement;
+    const knopf=element('button',titel),fenster=document.createElement('dialog');
+    const oben=element('div',''),titelzeile=element('h2',titel),schliessen=element('button','×');
+    const inhalt=element('div','');
+    titelzeile.id='rive-titel';fenster.id='rive-info';
+    fenster.setAttribute('aria-labelledby',titelzeile.id);
+    knopf.setAttribute('aria-haspopup','dialog');
+    schliessen.setAttribute('aria-label',von('Schliessen','Fermer','Chiudi','Close'));
+    schliessen.onclick=()=>fenster.close();
+    oben.append(titelzeile,schliessen);fenster.append(oben,inhalt);document.body.append(fenster);
+    knopf.id='rive-liste';knopf.disabled=true;
+    knopf.onclick=()=>{fenster.showModal();fenster.scrollTop=0};
+    fenster.addEventListener('close',()=>knopf.focus({preventScroll:true}));
+    menue.id='rooms';
+    menue.options[0].text=von('Entrée & Wohnen','Entrée et séjour','Ingresso e soggiorno','Hall & living');
+    menue.options[2].text=von('Schlafzimmer','Chambre','Camera da letto','Bedroom');
+    menue.options[3].text=von('Bad','Salle de bains','Bagno','Bathroom');
+    menue.add(new Option(von('Reduit','Réduit','Ripostiglio','Utility room'),'D-1'));
+    const {daten,labels}=JSON.parse(document.getElementById('rive-katalog').textContent);
+    const ausgabe=s=>labels[s]?.[nr]||s;
+    function liste(zimmer){
+      titelzeile.textContent=menue.selectedOptions[0].text;
+      const eintraege=zimmer==='D-1'?[[
+        von('Stauraum','Rangements','Spazio contenitivo','Storage'),
+        von('Neben dem Schrank befindet sich eine schmale, offene Nische mit einem Regalboden.',
+          'Une niche étroite et ouverte avec une étagère se trouve à côté de l’armoire.',
+          'Accanto all’armadio si trova una nicchia stretta e aperta con un ripiano.',
+          'A narrow open recess with a shelf sits beside the cupboard.')
+      ]]:daten[zimmer];
+      inhalt.replaceChildren();
+      for(const [name,beschreibung] of eintraege){
+        inhalt.append(element('h3',ausgabe(name)),element('p',ausgabe(beschreibung)));
+      }
+      knopf.disabled=false;
+    }
+    menue.after(knopf);
+    const label=element('label',von('Raum','Pièce','Stanza','Room'));
+    label.htmlFor=menue.id;menue.before(label);
+    let aktuell='';
+    function melden(p){
+      if(zuHause)parent.postMessage({projekt:id,ansicht:p},rahmen);
+      else history.replaceState(null,'',location.pathname+'?l='+sprache+'&'+p);
+    }
+    function laden(p){
+      const parameter=ort(p);
+      if(!parameter.has('room'))parameter.set('room','A');
+      aktuell=parameter.toString();
+      menue.value=parameter.get('room')==='D' && parameter.get('zone')==='D-1'?'D-1':parameter.get('room');
+      liste(menue.value);
+      if(fenster.open)fenster.close();
+      const ziel=new URL('./ansicht.html',location.href);
+      ziel.search='l='+sprache+'&'+aktuell;
+      // Kein zweiter Verlaufseintrag für den verschachtelten Viewer.
+      bild.contentWindow.location.replace(ziel.href);
+    }
+    menue.onchange=()=>{
+      const ziel=menue.value==='D-1'?{room:'D',zone:'D-1',view:'24.125,1.50,1.88,24.125,1.15,3.60'}:{room:menue.value};
+      laden(new URLSearchParams(ziel));melden(aktuell);
+    };
+    addEventListener('message',e=>{
+      if(e.data?.projekt!==id)return;
+      if(zuHause && e.source===parent && e.origin===rahmen && typeof e.data.zeigen==='string'){
+        const p=ort(new URLSearchParams(e.data.zeigen));
+        if(p.toString()!==aktuell)laden(p);
+      }
+    });
+    window.riveAnkunft=(quelle,position)=>{
+      if(quelle!==bild.contentWindow || !raum(position.get('room')))return;
+      menue.value=position.get('zone')==='D-1'?'D-1':position.get('room');
+      aktuell=ort(position).toString();melden(aktuell);liste(menue.value);
+    };
+    laden(adresse.searchParams);
+    return;
+  }
+  if(!document.getElementById('swWait'))return;
+  const {t}=window.SwLocale;
+  // Vier Beschreibungen enthalten in der gelieferten Version einen Mittelpunkt.
+  // Ihre vorhandenen Übersetzungen stehen noch unter der alten Schreibweise.
+  for(const [neu,alt] of Object.entries(window.riveTexte)){
+    window.SwLabels[neu]??=window.SwLabels[alt];
+  }
+  // Tastaturbedienung des fokussierten Knopfs darf nicht auch den Film starten.
+  for(const typ of ['keydown','keyup']){
+    window.addEventListener(typ,e=>{
+      if((e.key!==' '&&e.key!=='Enter')||!e.target.matches?.('button,[role=switch]'))return;
+      e.stopImmediatePropagation();
+      if(e.target.getAttribute('role')==='switch'){
+        e.preventDefault();
+        if(typ==='keydown'&&!e.repeat)e.target.click();
+      }
+    },true);
+  }
+  function beschriften(){
+    for(const schalter of document.querySelectorAll('.sse-settingsRow>.sse-toggleSwitch')){
+      const zeile=schalter.parentElement;
+      zeile.tabIndex=0;zeile.setAttribute('role','switch');
+      const status=()=>zeile.setAttribute('aria-checked',schalter.classList.contains('sse-active'));
+      status();new MutationObserver(status).observe(schalter,{attributes:true,attributeFilter:['class']});
+    }
+    for(const [klasse,name] of Object.entries({play:'Play',pause:'Pause',orbitCamera:'Orbit',flyCamera:'Fly',fpsCamera:'Walk',
+      settings:'Settings',controlsButton:'Controls',enterFullscreen:'Fullscreen',exitFullscreen:'Exit fullscreen'})){
+      const el=document.querySelector('.sse-'+klasse);
+      if(el)el.setAttribute('aria-label',klasse==='exitFullscreen' ? von('Vollbild verlassen','Quitter le plein écran','Esci da schermo intero','Exit full screen') : t(name));
+    }
+    const szene=document.querySelector('canvas:not(.tour-snap)');
+    if(szene)szene.setAttribute('aria-label',von('3D-Rundgang','Visite 3D','Visita 3D','3D tour')+' · Maison Riveclaire');
+  }
+  window.rive={
+    hilfe(knopf){
+      const offen=document.querySelector('#rive-info');
+      if(offen){offen.close();return}
+      const fenster=document.createElement('dialog'),kopf=document.createElement('div');
+      const title=document.createElement('h2'),zu=document.createElement('button');
+      fenster.id='rive-info';title.id='hilfe-titel';title.textContent=t('Controls');
+      fenster.setAttribute('aria-labelledby',title.id);
+      zu.textContent='×';zu.setAttribute('aria-label',von('Schliessen','Fermer','Chiudi','Close'));
+      zu.onclick=()=>fenster.close();
+      kopf.append(title,zu);fenster.append(kopf);
+      for(const hinweis of [
+        von('Ziehen Sie im Bild, um sich umzusehen. Die leuchtenden Punkte zeigen Details zur Einrichtung.',
+          'Faites glisser la vue pour regarder autour de vous. Les points lumineux décrivent le mobilier.',
+          'Trascini la scena per guardarsi intorno. I punti luminosi mostrano i dettagli degli arredi.',
+          'Drag the view to look around. Select a glowing point for details about the furnishings.'),
+        von('Blicken Sie auf eine Tür und wählen Sie „Tür öffnen“. Über die Raumliste erreichen Sie jedes Zimmer direkt.',
+          'Regardez une porte et choisissez « Ouvrir la porte ». La liste des pièces donne accès à chaque espace.',
+          'Guardi verso una porta e selezioni «Apri la porta». Può anche scegliere la stanza nell’elenco.',
+          'Face a door and select “Open door”. You can also pick a room from the list.'),
+        von('Mit Tab wechseln Sie zwischen den Bedienelementen. Auf der Zeitleiste bewegen Sie sich mit den Pfeiltasten. Esc schliesst diese Hilfe.',
+          'Utilisez Tab pour passer d’une commande à l’autre et les flèches pour parcourir la barre de lecture. Échap ferme cette aide.',
+          'Usi Tab per spostarsi tra i comandi e le frecce per scorrere la barra di riproduzione. Esc chiude questa guida.',
+          'Use Tab to reach the controls and the arrow keys to move along the timeline. Press Esc to close this guide.')
+      ]){
+        const p=document.createElement('p');p.textContent=hinweis;fenster.append(p);
+      }
+      fenster.addEventListener('close',()=>{fenster.remove();knopf.focus({preventScroll:true})});
+      document.body.append(fenster);fenster.showModal();
+    },
+    zeitleiste(regler,status,film,aktiv){
+      regler.tabIndex=0;regler.setAttribute('role','slider');
+      regler.setAttribute('aria-label',von('Filmposition','Position de lecture','Posizione di riproduzione','Playback position'));
+      regler.setAttribute('aria-valuemin','0');regler.setAttribute('aria-valuemax','100');
+      regler.onkeydown=e=>{
+        const ende=status.animationDuration,stelle=status.animationTime;
+        const ziel={Home:0,End:ende,ArrowLeft:stelle-1,ArrowDown:stelle-1,ArrowRight:stelle+1,ArrowUp:stelle+1}[e.key];
+        if(!ende || !Number.isFinite(ziel))return;
+        e.preventDefault();e.stopPropagation();
+        status.animationPaused=true;film.seek(Math.max(0,Math.min(ende,ziel)));aktiv();
+      };
+    },
+    get ruhig(){return matchMedia('(prefers-reduced-motion: reduce)').matches},
+    get sparen(){
+      const netz=navigator.connection;
+      return window.swLight || netz?.saveData || netz?.downlink<3 ||
+        performance.getEntriesByType('resource').some(e=>e.duration>5000);
+    },
+    teilen(p){
+      const lokal=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+      const u=new URL((sprache==='de'?'':'/'+sprache)+pfad,lokal?location.origin:'https://swisseroo.ch');
+      u.hash=ort(p).toString();
+      return u.href;
+    },
+    schnittstelle(ansicht){
+      beschriften();
+      ansicht.onArrive(()=>{
+        const room=ansicht.currentRoom();
+        const position=new URLSearchParams({room});
+        const {position:p,forward:d}=ansicht.pose(),ziel=p.clone().add(d.clone().mulScalar(2));
+        position.set('view',[p.x,p.y,p.z,ziel.x,ziel.y,ziel.z].map(x=>x.toFixed(2)).join(','));
+        const zone=ansicht.zoneDoor();if(zone)position.set('zone',zone);
+        if(parent!==window && new URL(document.referrer||location.href).origin===location.origin)
+          parent.riveAnkunft?.(window,position);
+      });
+    }
+  };
+})();
+</script></body></html>

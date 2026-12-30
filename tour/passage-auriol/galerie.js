@@ -236,178 +236,7 @@
       });
     });
   }
-  function keepGalleryReady() {
-    const pictures = Array.from(document.querySelectorAll(".pmedia img,.next img"));
-    function release(img) {
-      if (img.dataset.src) {
-        if (img.dataset.srcset) img.srcset = img.dataset.srcset;
-        img.src = img.dataset.src;
-        delete img.dataset.src;
-        delete img.dataset.srcset;
-      }
-      if (img.loading === "lazy") img.loading = "eager";
-    }
-    let i = 0;
-    const finish = () => {
-      if (i === pictures.length) return;
-      const img = pictures[i++];
-      if (img.dataset.src) img.fetchPriority = "low";
-      release(img);
-      window.setTimeout(finish, 125);
-    };
-    window.setTimeout(finish, 1650);
-    let scheduled = false;
-    const check = () => {
-      scheduled = false;
-      let pending = 0;
-      for (const img of pictures) {
-        if (!img.dataset.src) continue;
-        const box = img.getBoundingClientRect();
-        if (box.top > innerHeight * 2.5 || box.bottom < -1.5 * innerHeight) {
-          pending++;
-          continue;
-        }
-        release(img);
-      }
-      if (!pending) {
-        window.removeEventListener("scroll", schedule);
-        window.removeEventListener("resize", schedule);
-      }
-    };
-    function schedule() {
-      if (!scheduled) {
-        scheduled = true;
-        requestAnimationFrame(check);
-      }
-    }
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    check();
-  }
   function attachControls() {
-    for (const v of document.querySelectorAll("video")) {
-      let wake2 = function() {
-        clearTimeout(hide);
-        stage.classList.remove("idle");
-        if (!v.paused) hide = window.setTimeout(() => stage.classList.add("idle"), 2200);
-      }, render2 = function(t) {
-        const on = slate && (t < slate[0] || t >= slate[1]);
-        if (card.hidden === !!on) card.hidden = !on;
-        if (!cues.length) return;
-        const code = window.SwLocale.code;
-        const cue = cues.find((c) => t >= c[0] && t < c[1]);
-        const label = cue?.[2 + ["de", "fr", "it", "en"].indexOf(code)] || "";
-        if (words.textContent !== label) words.textContent = label;
-        if (words.hidden === !!label) words.hidden = !label;
-      }, update2 = function() {
-        render2(v.currentTime);
-        if (!Number.isFinite(v.duration)) return;
-        timeline.max = String(v.duration);
-        timeline.value = String(v.currentTime);
-        time.textContent = stamp(v.currentTime) + " / " + stamp(v.duration);
-      }, load2 = function() {
-        if (!v.getAttribute("src")) v.src = pickSrc(v);
-      };
-      var wake = wake2, render = render2, update = update2, load = load2;
-      v.muted = true;
-      v.disableRemotePlayback = true;
-      const stage = v.closest(".frame");
-      stage.classList.add("sw-film");
-      const film = stage.closest("[data-film]");
-      const section = document.body.dataset.folio;
-      const cues = section === "25" ? window.SwCues : [];
-      const slate = window.SwSlate;
-      if (cues.length) stage.classList.add("has-cues");
-      const art = document.querySelector("[data-hero-img]");
-      const card = document.createElement("div");
-      card.className = "sw-card";
-      card.setAttribute("aria-hidden", "true");
-      card.hidden = true;
-      card.textContent = document.querySelector("h1").textContent;
-      card.style.setProperty("--pic", 'url("' + art.src + '")');
-      const words = document.createElement("div");
-      words.className = "sw-sub";
-      words.hidden = true;
-      words.setAttribute("data-sw-skip", "");
-      const deck = document.createElement("div");
-      deck.className = "deck";
-      deck.setAttribute("role", "group");
-      deck.setAttribute("aria-label", "Film controls");
-      deck.innerHTML = '<button type="button">Play clip</button><input type="range" step=".1" min="0" max="1" value="0" aria-label="Playback position"><time>0:00</time><button type="button" aria-label="Full screen">\u26F6</button>';
-      const [toggle, full] = deck.querySelectorAll("button"), timeline = deck.querySelector("input"), time = deck.querySelector("time");
-      if (!stage.requestFullscreen && !stage.webkitRequestFullscreen) full.remove();
-      stage.append(card, words, deck);
-      if (film && !film.classList.contains("is-playing")) deck.hidden = true;
-      const start = film?.querySelector(".film__play");
-      start?.addEventListener("click", () => {
-        deck.hidden = false;
-        v.controls = false;
-      });
-      const stamp = (n) => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
-      let hide;
-      if (v.requestVideoFrameCallback) {
-        const frame = (_, meta) => {
-          render2(meta.mediaTime);
-          v.requestVideoFrameCallback(frame);
-        };
-        v.requestVideoFrameCallback(frame);
-      }
-      const repaint = () => render2(v.currentTime);
-      new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-      for (const name of ["timeupdate", "seeking", "seeked", "loadedmetadata"]) v.addEventListener(name, update2);
-      const sizing = () => {
-        const width = Math.min(stage.clientWidth, stage.clientHeight * 16 / 9);
-        words.style.setProperty("--sub-bottom", (stage.clientHeight - width * 9 / 16) / 2 + width * 0.028 + "px");
-        words.style.setProperty("--sub-h", width * 0.08 + "px");
-        words.style.setProperty("--sub-size", Math.min(48, Math.max(10, width * 0.03)) + "px");
-      };
-      new ResizeObserver(sizing).observe(stage);
-      const showState = () => {
-        const text = v.paused ? "Play clip" : "Pause clip";
-        toggle.textContent = text;
-        toggle.setAttribute("aria-label", text);
-        wake2();
-      };
-      v.addEventListener("play", () => {
-        if (v.dataset.paused) v.pause();
-        showState();
-      });
-      v.addEventListener("pause", showState);
-      toggle.onclick = () => {
-        if (v.paused) {
-          delete v.dataset.paused;
-          load2();
-          v.play().catch(() => {
-            v.controls = true;
-          });
-        } else {
-          v.dataset.paused = "1";
-          v.pause();
-        }
-      };
-      timeline.oninput = () => {
-        load2();
-        v.currentTime = Number(timeline.value);
-        update2();
-        wake2();
-      };
-      full.onclick = async () => {
-        try {
-          if (document.fullscreenElement) await document.exitFullscreen();
-          else if (stage.requestFullscreen) await stage.requestFullscreen();
-          else stage.webkitRequestFullscreen();
-        } catch {
-          full.hidden = true;
-        }
-      };
-      document.addEventListener("fullscreenchange", () => {
-        full.setAttribute("aria-label", document.fullscreenElement ? "Exit full screen" : "Full screen");
-        wake2();
-      });
-      for (const name of ["pointerenter", "pointermove", "pointerdown", "focusin"]) stage.addEventListener(name, wake2);
-      showState();
-      update2();
-    }
     const jump = (id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -417,6 +246,8 @@
       el.focus({ preventScroll: true });
     };
     window.swJump = jump;
+    window.swStop=()=>lenis?.stop(); window.swStart=()=>lenis?.start();
+    window.swPosition=y=>lenis?(lenis.resize(),lenis.scrollTo(y,{immediate:true,force:true})):scrollTo({top:y,behavior:"instant"});
     const destination = location.hash.slice(1);
     if (/^(galerie|film-[1-3])$/.test(destination)) jump(destination);
     const next = document.querySelector("a.next");
@@ -427,11 +258,11 @@
     });
   }
   async function enter() {
-    initLenis();
+    try { initLenis(); } catch { lenis=null; }
     const intro = new Promise((resolve) => requestAnimationFrame(() => resolve()));
     await initPage(intro);
     project();
-    keepGalleryReady();
+
     attachControls();
     ScrollTrigger.refresh();
   }
@@ -439,7 +270,7 @@
     console.error(e);
     document.documentElement.classList.remove("js");
     for (const el of document.querySelectorAll("img[data-src]")) el.src = el.dataset.src;
-    for (const v of document.querySelectorAll("video")) {
+    for (const v of document.querySelectorAll("video[data-lazy-video]")) {
       v.src = pickSrc(v);
       v.controls = true;
     }
