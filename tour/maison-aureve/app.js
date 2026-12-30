@@ -314,11 +314,11 @@
   function layoutStage() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const base = Math.min(vw / image.w, vh / image.h);
+    const base = Math.min(vw / image.w, vh / image.h) * maisonGroesse(vw, vh, image.w / image.h);
     const w = image.w * base;
     const h = image.h * base;
     const left = (vw - w) / 2;
-    const top = (vh - h) / 2;
+    const top = maisonOben(vh, h);
     el.frame.style.width = `${w}px`;
     el.frame.style.height = `${h}px`;
     el.frame.style.left = `${left}px`;
@@ -705,6 +705,7 @@
       video.pause();
       const handoff = () => {
         if (state.stage !== "intro") return;
+        maisonAnkunft();
         el.introScene.classList.add("is-hidden");
         document.body.classList.add("has-arrived");
         state.stage = "exterior";
@@ -1351,8 +1352,8 @@
     applyInteriorCopy();
     const reveal = () => {
       if (state.stage !== "interior" || token !== arrivalToken) return;
-      crossfadeTo(el.sceneInterior, reduced() ? 300 : 750);
-      const unlock = reduced() ? 340 : 840;
+      crossfadeTo(el.sceneInterior, reduced() ? 300 : 420);
+      const unlock = reduced() ? 340 : 480;
       setTimeout(() => {
         if (state.stage !== "interior" || token !== arrivalToken) return;
         state.transitioning = false;
@@ -1782,6 +1783,34 @@
       en: "All five floors show the same sample apartment."
     }[window.SWI.l];
     el.panelBody.querySelector("[data-enter]").before(hinweis);
+  }
+  function maisonGroesse(vw, vh, format) {
+    return isPhonePortrait() ? Math.max(1, Math.min(1.72, vh * 0.64 * format / vw)) : 1;
+  }
+  function maisonOben(vh, h) {
+    const mitte = (vh - h) / 2;
+    return isPhonePortrait() ? Math.max(mitte, Math.min(98, vh - h - 60)) : mitte;
+  }
+  function maisonAnkunft() {
+    if (!isPhonePortrait() || reduced()) return;
+    const w = innerWidth, h = innerHeight, voll = Math.max(w, h * INTRO_IMAGE_ASPECT);
+    const x = (w - voll) * 0.64 + voll / 2 - w / 2, f = el.frame;
+    const y = h / 2 - f.offsetTop - f.offsetHeight / 2, titel = document.getElementById("exterior-copy");
+    if (!el.introVideo.classList.contains("is-visible")) return;
+    f.style.transition = "none";
+    f.style.transform = `translate3d(${x}px,${y}px,0) scale(${voll / f.offsetWidth})`;
+    titel.style.transition = "none";
+    titel.style.opacity = "0";
+    f.getBoundingClientRect();
+    f.style.transition = "transform 1.15s cubic-bezier(.45,.05,.25,1) .12s";
+    f.style.transform = "translate3d(0,0,0) scale(1)";
+    setTimeout(() => {
+      titel.style.transition = "opacity .3s linear";
+      titel.style.opacity = "";
+    }, 1050);
+    setTimeout(() => {
+      f.style.transition = f.style.transform = titel.style.transition = "";
+    }, 1400);
   }
   (() => {
     const sprache = window.SWI.l;
