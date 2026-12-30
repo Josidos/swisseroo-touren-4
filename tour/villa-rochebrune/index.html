@@ -23,7 +23,7 @@
  const kind=innen?location.origin:ziel.origin;
  const oben=document.referrer&&new URL(document.referrer).origin;
  const eingebettet=innen&&parent!==window&&[location.origin,'https://swisseroo.ch','https://www.swisseroo.ch'].includes(oben);
- const gueltig=h=>typeof h==='string'&&/^#(?:storyWrap|residence|gallery|details|location|plan(?:\/(?:all|living|bedroom|bath|pool))?|(?:rundgang|terrasse|living|bedroom|bath|pool)(?:~(?:[0-9]{1,3}|1000))?)$/.test(h);
+ const gueltig=h=>typeof h==='string'&&/^#(?:storyWrap|residence|gallery|details|location|plan(?:\/(?:all|living|bedroom|bath|pool))?|(?:rundgang|terrasse|living|bedroom|bath|pool)(?:~(?:[0-9]{1,3}|1000)(?:@\d{1,5},-?\d{1,5},\d{1,7})?)?)$/.test(h);
  const lesen=()=>gueltig(location.hash)?location.hash:'';
  const links=()=>document.querySelectorAll('.sprachen a').forEach(a=>a.hash=lesen());
  const rund=h=>/^#(?:rundgang|terrasse|living|bedroom|bath|pool)(?:~|$)/.test(h);
@@ -31,7 +31,19 @@
  // vorübergehend die Basis der äusseren Projektseite verwenden.
  const adresse=h=>new URL((rund(h)?'tour':'ansicht')+'.html?l='+l+h,location.href).href;
  let seite=rund(lesen());
+ // Wer keine native Vollbild-API hat, kann den Rundblick innerhalb
+ // des Browserfensters vergrössern. Nur das eigene Kind darf umschalten.
+ function format(gross){
+   if(eingebettet){parent.postMessage({projekt,gross},oben);return}
+   const kopf=document.querySelector('header');
+   if(kopf)kopf.inert=gross;
+   fenster.classList.toggle('vrGross',gross);
+ }
+ const stil=document.createElement('style');
+ stil.textContent='.vrGross{display:block!important;position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:1000!important}';
+ document.head.append(stil);
  function setzen(h){
+   if(!rund(h))format(false);
    if(innen&&seite!==rund(h)){
      seite=rund(h);
      fenster.contentWindow.location.replace(adresse(h));
@@ -45,6 +57,7 @@
      return;
    }
    if(e.source!==fenster.contentWindow||e.origin!==kind)return;
+   if(typeof d.gross==='boolean'){format(d.gross);return}
    if(d.bereit===''||gueltig(d.bereit)){
      if(innen)seite=rund(d.bereit);
      if(eingebettet)parent.postMessage({projekt,bereit:d.bereit},oben);
@@ -64,6 +77,13 @@
  addEventListener('popstate',()=>{links();setzen(lesen())});
  addEventListener('pageshow',e=>{if(e.persisted&&!eingebettet){links();setzen(lesen())}});
  if(innen)fenster.src=adresse(lesen());
- else{ziel.hash=lesen();fenster.dataset.src=ziel.href;links()}
+ else{
+   // Beim Zurückgehen kann WebKit die alte Ansicht mit einem neuen
+   // Fragment verbinden, ohne den Inhalt neu zu laden. Den geprüften
+   // Startwert auch im Suchteil des eingebetteten Dokuments führen.
+   const h=lesen();
+   if(h)ziel.searchParams.set('einstieg',h.slice(1));
+   ziel.hash=h;fenster.dataset.src=ziel.href;links();
+ }
 })();
 </script></body></html>

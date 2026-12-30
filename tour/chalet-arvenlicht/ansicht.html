@@ -242,6 +242,48 @@ body.phone #hint{right:14px;top:calc(var(--pic) + 2px);bottom:auto}
   *{transition:none!important;animation:none!important}
   .layer{transform:none!important}
 }
+
+
+#dots button:is(:hover,:focus-visible)::after{
+  content:attr(aria-label);position:absolute;right:100%;white-space:nowrap;
+  border-radius:12px;background:#10141a;color:#fff;padding:8px 12px;
+  font:500 15px var(--sans);pointer-events:none
+}
+#foto{margin:0;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background:#0a0d10;color:#fff;border:none;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden}
+#foto[open]{display:grid;grid-template-rows:52px minmax(0,1fr) 52px}
+#foto::backdrop{background:#090d12}
+#fotokopf,#werkzeuge{display:flex;align-items:center;gap:8px;padding:0 10px}
+#fotokopf{justify-content:space-between}
+#motiv{font:500 17px var(--sans)}
+#werkzeuge{justify-content:center}
+#auf,#foto button{color:white;background:var(--grund);width:44px;height:44px;min-width:44px;padding:0;
+  display:grid;place-items:center;border:1px solid #ffffff85;border-radius:24px;cursor:pointer;font:27px/1 var(--sans);touch-action:manipulation}
+#auf{position:fixed;left:max(22px,env(safe-area-inset-left));top:102px}
+body.reel #auf,#auf:disabled{display:none}
+#foto button[aria-disabled=true]{opacity:.5;cursor:default}
+#foto button:not([aria-disabled=true]):hover,#auf:hover{background:#1e344a}
+:is(#auf,#foto button,#dots button,#auswahl button,#start,#end button,#status button):focus-visible{outline:3px solid #ffb37a;outline-offset:-3px;box-shadow:0 0 0 2px #0e1118}
+#standFoto:not(:empty){position:absolute;place-self:center;font:16px var(--sans)}
+#standFoto button{width:auto;font-size:16px;padding:0 12px}
+#ausschnitt{min-width:0;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+#ausschnitt.zoombild{cursor:grab}
+#original{flex:none;margin:auto;max-width:none;max-height:none;object-fit:contain}
+@media(max-height:480px) and (orientation:landscape){
+  #auf{left:max(14px,env(safe-area-inset-left));top:86px}
+  #foto[open]{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 56px}
+  #ausschnitt{grid-area:1/1}
+  #fotokopf,#werkzeuge{grid-area:1/2;padding:0;flex-direction:column;gap:3px}
+  #fotokopf{align-self:start}#werkzeuge{align-self:end}
+  #motiv{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+}
+body.phone #auf{left:max(12px,env(safe-area-inset-left));top:calc(var(--pic) - 54px)}
+body.phone #status:not(:empty){top:calc(var(--pic) / 2)}
+body:not(.phone):has(#end.show) #start{visibility:hidden}
+
+#tl .k,#label .num{color:#e3f6ff;font-size:12px;text-shadow:0 0 2px #000,0 1px 4px #000,0 0 8px #000}
+#end small{font-size:12px}
+#hint,body.phone header{text-shadow:0 0 2px #000,0 1px 3px #000,0 0 8px #000}
 </style></head>
 <body>
 <script>const isReel=new URLSearchParams(location.search).has("reel");const upright=matchMedia("(max-width:640px) and (orientation:portrait)"),touchy=matchMedia("(pointer:coarse)").matches;let PHONE=!isReel&&upright.matches,LITE=!isReel&&!PHONE&&touchy;if(PHONE)document.body.classList.add("phone");
@@ -266,7 +308,15 @@ body.phone #hint{right:14px;top:calc(var(--pic) + 2px);bottom:auto}
 <div id="end"><button class="again" id="again">Start again</button><button id="reg" data-contact>Enquire</button><small>Architectural visualisation</small></div>
 <nav id="auswahl">
   <button type="button" id="vorher">‹</button><select id="szene"></select><button type="button" id="weiter">›</button>
-</nav><div id="status" role="status"></div><div id="hook"></div>
+</nav><div id="status" role="status"></div>
+<button id="auf" type="button" aria-haspopup="dialog" disabled>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M3 3l6 6m6 6 6 6M3 21l6-6m6-6 6-6"/></svg></button>
+<dialog id="foto" aria-labelledby="motiv">
+<div id="fotokopf"><span role="status" id="motiv"></span><button type="button" id="zu">×</button></div>
+<div id="ausschnitt"><img id="original" alt="" draggable="false" hidden></div><div role="status" id="standFoto"></div>
+<div id="werkzeuge"><button type="button" id="links">‹</button><button type="button" id="kleiner">−</button><button type="button" id="groesser">+</button><button type="button" id="rechts">›</button></div>
+</dialog><div id="hook"></div>
 <div id="spacer"></div>
 
 <script src="./media/clips/film.js"></script>
@@ -282,112 +332,164 @@ function swCheck(x) {
   let top=0;
   for(let t of [.22,.5,.78]){
    const p=fctx.getImageData(Math.floor(film.width*t),Math.floor(film.height*.44),1,1).data;
-   top=Math.max(top,p[0]+p[1]+p[2])
+   top=Math.max(top,p[0]+p[1]+p[2]);if(top>=12)break;
   }
   swFlat=top<12;
  }catch{swFlat=true}
 }
-// Zuerst lesbare Fassungen der gewählten Szene und des Einstiegs.
-// Das grössere Original erst nach vollständiger Dekodierung einsetzen.
+// Kleine und grosse Fassung können in beliebiger Reihenfolge eintreffen.
 let generation=0,detailTimer;
-const vorhanden=new Set(),scharf=new Set(),ausfall=new Set();
+const vorhanden=new Set(),scharf=new Set(),ausfall=new Set(),weich=new Set(),wartet=new Set();
 const img=i=>layers[i].querySelector('img');
 const gross=i=>MEDIA+(PHONE?'phone/':'')+STILLS[i].f;
 const klein=i=>(PHONE?'hoch-':'quer-')+STILLS[i].f.replace('.jpg','.webp');
 function anfordern(i,prioritaet,detail=false){
   const nr=generation,b=new Image();
-  if(detail)scharf.add(i);
+  if(detail){
+    if(scharf.has(i))return;
+    scharf.add(i);
+  }else wartet.add(i);
   b.fetchPriority=prioritaet;
   b.onload=async()=>{
     try{await b.decode()}catch{}
-    if(nr!==generation||!detail&&vorhanden.has(i))return;
+    if(nr!==generation)return;
+    if(!detail){
+      wartet.delete(i);
+      if(vorhanden.has(i))return;
+    }else weich.delete(i);
     img(i).src=b.src;
     ausfall.delete(i);
     vorhanden.add(i);
-    anstoss();
+    // Am Anfang nur ein grosses Bild gleichzeitig. Bei langsamem Netz
+    // ist die Dämmerung beim Eintreffen des Grundstücks schon vorbei.
+    if(detail&&i===0&&auftakt&&!REEL&&!weich.has(EXT_STEPS))anfordern(EXT_STEPS,'low',true);
+    if(REEL||!gestartet||i===Math.round(position)||i===lastLabel||auftakt)anstoss();
   };
   b.onerror=()=>{
     if(nr!==generation)return;
-    if(!detail)anfordern(i,'high',true);
-    else{
-      scharf.delete(i);
-      if(!vorhanden.has(i)){
-        ausfall.add(i);
-        anstoss();
-      }
+    if(detail){
+      scharf.delete(i);weich.add(i);
+    }else{
+      wartet.delete(i);
+      if(!weich.has(i))anfordern(i,'high',true);
     }
+    if(weich.has(i)&&!wartet.has(i)&&!vorhanden.has(i))ausfall.add(i);
+    anstoss();
   };
   b.src=detail?gross(i):klein(i);
 }
 function vorschaubilder(i){
-  generation++;vorhanden.clear();scharf.clear();ausfall.clear();
+  generation++;vorhanden.clear();scharf.clear();ausfall.clear();weich.clear();wartet.clear();
   clearTimeout(detailTimer);
   const reihe=new Set([i,0,EXT_STEPS,...STILLS.map((_,k)=>k)]);
   for(const j of reihe)anfordern(j,j===i||j===0?'high':'low');
-  detail(i);
   if(auftakt&&i!==0&&!REEL){
-    const nr=generation;
-    setTimeout(()=>{
-      if(nr===generation&&position===0&&!scharf.has(0))anfordern(0,'high',true);
-    },650);
-  }
+    // Das Grundstück bleibt stehen, die Dämmerung ist nur kurz zu sehen.
+    detail(0,true);
+  }else detail(i);
 }
-function detail(i){
+function detail(i,sofort=false){
   clearTimeout(detailTimer);
-  detailTimer=setTimeout(()=>{
-    if(!scharf.has(i))anfordern(i,'high',true);
-  },280);
+  if(scharf.has(i)||weich.has(i))return;
+  if(sofort)anfordern(i,'high',true);
+  else detailTimer=setTimeout(()=>anfordern(i,'high',true),120);
 }
 
 // Nur die Umgebung der Abspielposition laden. Bei langsamer Verbindung
 // keine Mischung von weit entfernten Bauzuständen. Den Reel separat laden.
 let wartend=[],aktiv=0,mitte=-1;
+let lieferzeit=80,zuletzt=0,tempo=0,abgelegt=false;
 const arbeitet=new Set(),fehler=new Map();
 function nachladen(){
-  while(aktiv<4&&wartend.length){
+  while(aktiv<(REEL||abgelegt?4:6)&&wartend.length){
     const k=wartend.shift(),nr=generation;
     if(frames[k]||arbeitet.has(k)||(fehler.get(k)||0)>2)continue;
     arbeitet.add(k);aktiv++;
-    const bild=new Image(),versuch=fehler.get(k)||0;
+    const start=performance.now(),bild=new Image(),versuch=fehler.get(k)||0;
     const fertig=ok=>{
       if(nr!==generation)return;
       aktiv--;arbeitet.delete(k);
       if(ok){
-        frames[k]=bild;drawnAt=-1;
+        lieferzeit=.78*lieferzeit+.22*Math.min(260,performance.now()-start);
+        frames[k]=bild;
+        if(k===Math.floor(drawnAt)+1||k===Math.floor(drawnAt))drawnAt=-1;
         if(REEL||Math.abs(k-mitte)<2)anstoss();
       }else{
         fehler.set(k,versuch+1);
-        if(versuch<2)wartend.push(k);
+        if(versuch<2)wartend.push(k);else if(REEL)anstoss();
       }
       nachladen();
     };
-    bild.onload=()=>fertig(true);bild.onerror=()=>fertig(false);
+    bild.onload=async()=>{
+      try{await bild.decode()}catch{}
+      fertig(bild.naturalWidth>0);
+    };bild.onerror=()=>fertig(false);
     bild.fetchPriority='low';
     bild.src=MEDIA+FRAMES.dir+String(k+1).padStart(4,'0')+'.jpg?n='+FRAMES.count+'-'+FILM_END+(versuch?'&retry='+versuch:'');
   }
 }
+// Pro Bauabschnitt nur in eine zusammenhängende Folge einsteigen.
+// Reisst die Folge ab, bis zum Stillstand bei der Überblendung bleiben.
+let abschnitt=-1,zeigtFilm=false,unterbrochen=false;
 function filmBereit(f){
   const i=Math.floor(f),s=SEG[i]+(SEG[i+1]-SEG[i])*(f-i);
   const k=clamp(Math.floor(s*FRAMES.fps),0,FRAMES.count-1);
-  if(!REEL&&k!==mitte&&scrollY>0&&f>0&&f<EXT_STEPS&&Math.abs(position-f)<.14){
-    const richtung=k>=mitte?1:-1;
-    mitte=k;wartend=[k,k+1];
-    for(let j=1;j<=6;j++)wartend.push(k+j*richtung,k-j*richtung);
+  if(REEL)return !!frames[k];
+  if(abschnitt!==i||mitte<0){
+    abschnitt=i;zeigtFilm=unterbrochen=false;
+  }
+  const abstand=Math.abs(f-Math.round(f)),steht=cur===target;
+  if(abstand<.002||steht&&abstand<=.035){
+    zeigtFilm=unterbrochen=false;wartend=[];mitte=-1;
+    return false;
+  }
+  if((k!==mitte||steht!==abgelegt)&&scrollY>0&&f>0&&f<EXT_STEPS&&Math.abs(position-f)<.18){
+    const jetzt=performance.now(),richtung=target>=cur?1:-1;
+    const delta=Math.abs(k-mitte),dauer=jetzt-zuletzt;
+    if(mitte<0||dauer>200||steht)tempo=0;
+    else if(delta&&dauer>0)tempo=.65*tempo+.35*Math.min(.08,delta/dauer);
+    zuletzt=jetzt;mitte=k;abgelegt=steht;
+    // Bei raschem Scrollen über langsame Verbindungen die erwartete
+    // Position zuerst versorgen. Im Stand immer das genaue Bild laden.
+    const vorsprung=Math.min(8,Math.ceil(tempo*lieferzeit));
+    const schritt=!LIGHT&&vorsprung>2?2:1;
+    const ziel=k+richtung*vorsprung;
+    wartend=[];
+    if(!steht){
+      for(let j=0;j<=8;j+=schritt){
+        const n=ziel+richtung*j;
+        wartend.push(n-n%schritt);
+      }
+    }
+    if(steht||schritt===1)wartend.push(k,k+1);
     wartend=wartend.filter(j=>j>=0&&j<FRAMES.count);
-    // Speicher begrenzen. Im Standbild bleiben die Originale scharf.
-    frames.forEach((bild,j)=>{if(bild&&Math.abs(j-k)>32)frames[j]=null});
+    frames.forEach((bild,j)=>{if(bild&&Math.abs(j-k)>17)frames[j]=null});
     nachladen();
   }
-  return !!frames[k]&&(REEL||Math.abs(f-Math.round(f))>.035);
+  if(abstand<=.035)return false;
+  if(steht)unterbrochen=false;
+  if(unterbrochen)return false;
+  const da=j=>frames[j]||!steht&&frames[j-1]&&frames[j+1];
+  if(!da(k)){
+    if(zeigtFilm){zeigtFilm=false;unterbrochen=true}
+    return false;
+  }
+  if(!steht&&!zeigtFilm){
+    const d=target>=cur?1:-1;
+    if(!da(k+d)||!da(k+2*d))return false;
+  }
+  zeigtFilm=true;
+  return true;
 }
 function seekFilm(sec){
   const x=clamp(sec*FRAMES.fps,0,FRAMES.count-1),k=Math.floor(x);
-  if(Math.abs(x-drawnAt)<.01||!frames[k])return;
+  const a=frames[k]?k:k-1,b=frames[k+1]?k+1:k+2;
+  if(Math.abs(x-drawnAt)<.01||!frames[a])return;
   fctx.globalAlpha=1;
-  fctx.drawImage(frames[k],0,0,film.width,film.height);
-  if(x>k&&frames[k+1]){
-    fctx.globalAlpha=x-k;
-    fctx.drawImage(frames[k+1],0,0,film.width,film.height);
+  fctx.drawImage(frames[a],0,0,film.width,film.height);
+  if(x>a&&frames[b]&&b-a<=2){
+    fctx.globalAlpha=(x-a)/(b-a);
+    fctx.drawImage(frames[b],0,0,film.width,film.height);
   }
   drawnAt=x;
 }
@@ -397,6 +499,26 @@ const feld=document.getElementById('szene'),vor=document.getElementById('vorher'
 const statusEl=document.getElementById('status'),wieder=document.getElementById('again');
 const sprache=['de','fr','it','en'].indexOf(SwLocale.code);
 const wort=(...s)=>s[sprache];
+// Nur diese Tour, bevor sprache.js den Baum übersetzt.
+for(const [key,text] of [
+  ['Start again','Ricominciare'],
+  ['Start again from the empty lot','Ripartire dal terreno'],
+  ['Scroll to build','Scorrere per costruire']
+])SwLabels[SwLocale.key(key)][2]=text;
+const motive=[
+  wort('Markierungen im Schnee unterhalb des Waldes','Piquets dans la neige en contrebas de la forêt','Picchetti nella neve ai piedi del bosco','Survey stakes in the snow below the forest'),
+  wort('Bagger neben der Baugrube am Hang','Pelle mécanique au bord des fouilles à flanc de montagne','Escavatore accanto agli scavi sul pendio','Excavator beside the foundations on the hillside'),
+  wort('Kran über den offenen Betongeschossen','Grue au-dessus des étages en béton à ciel ouvert','Gru sopra i piani aperti in calcestruzzo','Crane above the exposed concrete floors'),
+  wort('Dunkle Fassade über dem leeren Becken','Façade sombre au-dessus du bassin vide','Facciata scura sopra la vasca vuota','Dark façade above the empty pool'),
+  wort('Verschneite Flachdächer über der Poolterrasse','Toits plats enneigés au-dessus de la piscine','Tetti piani innevati sopra la piscina','Snow-covered flat roofs above the pool terrace'),
+  wort('Warme Lichter im Haus und türkis beleuchteter Pool','Lumière chaude dans le chalet et piscine turquoise','Luci calde nello chalet e piscina turchese','Warm light in the chalet and a turquoise pool'),
+  wort('Sofa am Panoramafenster gegenüber dem Steinkamin','Canapé près de la baie vitrée face à la cheminée en pierre','Divano accanto alla vetrata di fronte al camino in pietra','Sofa by a panoramic window opposite the stone fireplace'),
+  wort('Kücheninsel unter Pendelleuchten, Esstisch am Fenster','Îlot sous les suspensions et table près de la baie vitrée','Isola sotto le lampade a sospensione e tavolo vicino alla vetrata','Island under pendant lights and dining table by the window'),
+  wort('Doppelbett am raumhohen Fenster mit Talblick','Lit double au bord de la baie vitrée avec vue sur la vallée','Letto matrimoniale accanto alla vetrata sulla valle','Double bed beside a floor-to-ceiling window overlooking the valley'),
+  wort('Freistehende Wanne vor dem verschneiten Wald','Baignoire îlot face à la forêt enneigée','Vasca da bagno indipendente affacciata sul bosco innevato','Freestanding bath overlooking the snowy forest'),
+  wort('Dampf steigt vor der Bergkulisse aus dem Aussenbecken','Vapeur au-dessus de la piscine extérieure face aux montagnes','Vapore sulla piscina esterna con le montagne sullo sfondo','Steam rising from the outdoor pool against the mountains')
+];
+layers.forEach((el,i)=>img(i).alt=motive[i]);
 const angabe=document.querySelector('.title p');
 const [ort,zimmer]=SwLocale.t(angabe.textContent).split(' · ');
 if(zimmer){
@@ -405,17 +527,19 @@ if(zimmer){
   angabe.replaceChildren(teil,zimmer);
 }
 const ladenText=wort('Ansicht lädt …','Chargement …','Caricamento …','Loading view …');
-function nichtVerfuegbar(i){
-  if(statusEl.firstElementChild?.dataset.bild===String(i))return;
+function nichtVerfuegbar(i,nurDetail=false){
+  const id=i+'-'+nurDetail;
+  if(statusEl.firstElementChild?.dataset.bild===id)return;
   const knopf=document.createElement('button');
-  knopf.dataset.bild=String(i);
+  knopf.dataset.bild=id;
   knopf.type='button';
-  knopf.textContent=wort('Bild erneut laden','Recharger l’image','Ricarica immagine','Reload image');
+  knopf.textContent=nurDetail?wort('Details erneut laden','Recharger les détails','Ricaricare i dettagli','Reload details'):wort('Bild erneut laden','Recharger l’image','Ricaricare l’immagine','Reload image');
   knopf.onclick=()=>{
-    ausfall.delete(i);
+    ausfall.delete(i);weich.delete(i);
     statusEl.textContent=ladenText;
     feld.focus({preventScroll:true});
-    anfordern(i,'high');detail(i);
+    if(!nurDetail)anfordern(i,'high');
+    detail(i,true);anstoss();
   };
   statusEl.replaceChildren(knopf);
 }
@@ -442,7 +566,7 @@ function bewegen(p){
   intern=scrollY;
 }
 function setLabel(k){
-  if(k===lastLabel)return;
+  if(k===lastLabel){feld.selectedIndex=k;return}
   lastLabel=k;
   lnum.textContent=String(k+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');
   lname.textContent=SwLocale.t(STILLS[k].n);
@@ -461,6 +585,7 @@ function springe(i,wahl=true){
   if(REEL)return;
   i=clamp(i,0,N-1);auftakt=false;
   if(wahl)merken(i,true);else gewaehlt=i;
+  if(generation)detail(i,true);
   position=i;cur=prevCur=target=fToP(i);vel=0;
   bewegen(target);anstoss();
 }
@@ -480,7 +605,7 @@ if(!REEL){
     const m=i<=EXT_STEPS?' · '+SwLocale.t('Month')+' '+TIMELINE[i]:'';
     const text=String(i+1).padStart(2,'0')+'  '+SwLocale.t(STILLS[i].n)+m;
     feld.add(new Option(String(i+1).padStart(2,'0')+'  '+SwLocale.t(STILLS[i].n),String(i)));
-    beschriften(d,text);d.addEventListener('click',()=>springe(i));
+    beschriften(d,text);d.removeAttribute('title');d.addEventListener('click',()=>springe(i));
   });
   feld.addEventListener('change',()=>springe(feld.selectedIndex));
   const index=()=>auftakt&&lastLabel>=0?lastLabel:gewaehlt;
@@ -488,7 +613,7 @@ if(!REEL){
   weiter.onclick=()=>{if(index()<N-1)springe(index()+1)};
   startBtn.onclick=wieder.onclick=restart;
   addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
+    if(foto.open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return;
     const k=e.key;
     if(k==='r'||k==='R'){e.preventDefault();restart();return}
     let i;
@@ -499,8 +624,12 @@ if(!REEL){
     if(i!==undefined){e.preventDefault();springe(i)}
   });
   addEventListener('scroll',()=>{
-    if(Math.abs(scrollY-intern)<.75)return;
+    if(foto.open||Math.abs(scrollY-intern)<.75)return;
+    const davor=position;
     intern=-1;auftakt=false;scrollAm=performance.now();target=scrollP();position=pToF(target);
+    // Ein grosser Sprung direkt auf eine Station braucht keinen Nachlauf.
+    // Die Zeitleiste und das Motiv wechseln so im selben Bild.
+    if(Math.abs(position-davor)>.4&&Math.abs(position-Math.round(position))<.002)cur=prevCur=target;
     merken(Math.round(position),false);anstoss();
   },{passive:true});
   addEventListener('resize',()=>{
@@ -518,28 +647,130 @@ if(!REEL){
   });
   addEventListener('message',e=>{
     if(e.source!==parent||e.origin!==location.origin||e.data?.projekt!==projekt)return;
-    if(e.data.setzen===''||nummer(e.data.setzen)>=0)springe(nummer(e.data.setzen),false);
+    if(e.data.setzen===''||nummer(e.data.setzen)>=0){
+      if(foto.open)foto.close();
+      springe(nummer(e.data.setzen),false);
+    }
   });
-  if(allein)addEventListener('popstate',()=>springe(nummer(location.hash),false));
+  if(allein)addEventListener('popstate',()=>{if(foto.open)foto.close();springe(nummer(location.hash),false)});
   ruhig.addEventListener('change',()=>{auftakt=false;anstoss()});
 }
 
-function show(k,op,sc,extra){const L=layers[k].style;L.visibility="visible";L.opacity=op;L.transform="scale("+sc.toFixed(4)+")"+(extra||"")}const tl=document.getElementById("tl"),tlNum=document.getElementById("tlnum"),tlOf=document.getElementById("tlof"),tlPh=document.getElementById("tlph"),tlFill=document.getElementById("tlfill"),tlHead=document.getElementById("tlhead");const TL_END=TIMELINE[TIMELINE.length-1];tlOf.textContent="/ "+TL_END;const tlTicks=TIMELINE.map(m=>{const d=document.createElement("i");d.className="tick";d.style.left=m/TL_END*100+"%";document.getElementById("tlrail").insertBefore(d,tlHead);return d});let tlShown=-1,tlPhase=-1;function timeline(f){const k=clamp(f,0,TIMELINE.length-1),i=Math.min(TIMELINE.length-2,Math.floor(k));const m=TIMELINE[i]+(TIMELINE[i+1]-TIMELINE[i])*(k-i),w=(m/TL_END*100).toFixed(2)+"%";tlFill.style.width=w;tlHead.style.left=w;tlTicks.forEach((d,j)=>d.classList.toggle("done",TIMELINE[j]<=m+.01));const n=Math.round(m);if(n!==tlShown){tlNum.textContent=String(n).padStart(2,"0");tlShown=n}const ph=Math.min(PHASES.length-1,Math.round(k));if(ph!==tlPhase){tlPh.textContent=PHASES[ph];tlPhase=ph}tl.style.opacity=(1-clamp((f-(TIMELINE.length-1))*1.5)).toFixed(3)}function hideAll(){for(const L of layers){L.style.opacity=0;L.style.visibility="hidden";L.style.clipPath="none";L.style.filter="none"}filmLayer.style.opacity=0}function intro(it,now){hideAll();scan.style.opacity=0;flash.style.opacity=0;tl.style.opacity=0;const tw=5,sc=1.03+INTRO_PUSH*(1-smooth(it));const a=smooth(clamp((it-INTRO_FADE[0])/(INTRO_FADE[1]-INTRO_FADE[0])));show(0,1,sc);show(tw,1-a,sc);setLabel(a<.5?tw:0);h1.style.letterSpacing=.6-.38*easeOut(clamp(it*1.4))+"em"}function build(p,now){const f=pToF(p);timeline(f);let i=Math.floor(f);if(i>=N-1)i=N-2;const raw=f-i,t=smooth(clamp((raw-HOLD)/(1-2*HOLD)));const nxt=STILLS[i+1];const inFilm=!!fctx&&!ruhig.matches&&i<SEG.length-1&&filmBereit(f);const ex=clamp(f/EXT_STEPS),e=.5*ex+.5*Math.sin(ex*Math.PI/2);const extScale=1.03+PUSH*e+(inFilm?0:Math.min(vel*9,.035)+BEAT*Math.sin(Math.PI*t));const scaleFor=k=>STILLS[k].ext?extScale:1.03+.05*clamp(f-k+1,0,2)/2;const spare=(extScale-1)/(2*extScale)*100;const drift=-spare*PAN*e;const tx=" translateX("+drift.toFixed(3)+"%)";hideAll();scan.style.opacity=0;if(inFilm){const backup=t<.5?i:i+1;show(backup,1,scaleFor(backup),STILLS[backup].ext?tx:"");const k=smooth(clamp(f-EXT_STEPS));filmLayer.style.opacity=1;filmLayer.style.transform="scale("+mix(extScale,1.02,k).toFixed(4)+") translateX("+mix(drift,0,k).toFixed(3)+"%)";const last=i===N-2;const u=last?clamp(raw/(1-FILM_HOLD)):raw;let sec=i<EXT_STEPS?SEG[i]+(SEG[i+1]-SEG[i])*u:evenSec(SEG[i],SEG[i+1],ramp(u));const a=last&&FILM_END>SEG[N-1]?clamp((raw-(1-FILM_HOLD))/(FILM_HOLD*.5)):0;if(a>0){if(!restAt)restAt=now;sec+=(FILM_END-SEG[N-1])*a*(.5-.5*Math.cos(2*Math.PI*(now-restAt)/1e3/LOOP_S))}else restAt=0;seekFilm(sec);swCheck(sec*12);if(swFlat||fctx.isContextLost?.())filmLayer.style.opacity=0;setLabel(t<.5?i:i+1);endEl.classList.toggle("show",PHONE?f>EXT_STEPS+.8:p>.97);return}if(nxt.t==="zoom"){show(i,1-t,scaleFor(i)*(1+.55*t),tx);layers[i].style.filter="blur("+(t*6).toFixed(1)+"px)";show(i+1,t,1.16-.13*t)}else{show(i,1,scaleFor(i),STILLS[i].ext?tx:"");if(t>0){show(i+1,nxt.t==="fade"?t:1,scaleFor(i+1),nxt.ext?tx:"");if(nxt.t==="rise"){const edge=100-t*100;layers[i+1].style.clipPath="inset("+edge.toFixed(2)+"% 0 0 0)";scan.style.top=edge+"%";scan.style.opacity=Math.sin(Math.PI*t)*.95}}}if(!ruhig.matches&&(STILLS[i].glow||nxt.glow&&t>0)){const g=1+.12*Math.sin(now*.004);layers[STILLS[i].glow?i:i+1].style.filter="brightness("+g.toFixed(3)+")"}setLabel(t<.5?i:i+1);endEl.classList.toggle("show",PHONE?f>EXT_STEPS+.8:p>.97)}const ROOMS=N-1-EXT_STEPS,REEL_ROOMS_END=REEL_FILM+REEL_CUT*ROOMS;function reelF(sec){if(sec<REEL_FILM){const u=sec/REEL_FILM;return EXT_STEPS*(u<.08?smooth(u/.08)*.08:u)}const x=(sec-REEL_FILM)/REEL_CUT,k=Math.min(ROOMS-1,Math.floor(x));return k===ROOMS-1?N-1:EXT_STEPS+1+k+(HOLD-.01)*(x-k)}const hookEl=document.getElementById("hook");if(REEL){document.body.classList.add("reel");hookEl.textContent=REEL_HOOK(TL_END);hookEl.style.opacity=1}let offen=false,gestartet=false;
+// In der Vergrösserung das ganze Motiv zeigen, auch im Hochformat.
+const foto=document.getElementById('foto'),auf=document.getElementById('auf');
+if(!REEL){
+  const q=id=>document.getElementById(id);
+  const flaeche=q('ausschnitt'),bild=q('original'),titel=q('motiv'),zustand=q('standFoto');
+  const kleiner=q('kleiner'),groesser=q('groesser'),links=q('links'),rechts=q('rechts'),zu=q('zu');
+  const zeigt=wort('Ganzes Bild ansehen','Voir l’image entière','Visualizzare l’immagine intera','View full image');
+  beschriften(auf,zeigt);
+  beschriften(zu,wort('Schliessen','Fermer','Chiudere','Close'));
+  beschriften(kleiner,wort('Verkleinern','Réduire','Ridurre','Zoom out'));
+  beschriften(groesser,wort('Vergrössern','Agrandir','Ingrandire','Zoom in'));
+  beschriften(links,vor.title);beschriften(rechts,weiter.title);
+  const stufen=[1,1.5,2,3,4,6];
+  let stufe=0,index=0,auftrag=0,griff;
+  function zoom(n){
+    stufe=clamp(n,0,stufen.length-1);
+    const w=flaeche.clientWidth,h=flaeche.clientHeight;
+    const x=(flaeche.scrollLeft+w/2)/flaeche.scrollWidth,y=(flaeche.scrollTop+h/2)/flaeche.scrollHeight;
+    const breite=Math.min(w,h*16/9)*stufen[stufe];
+    bild.style.width=breite+'px';bild.style.height=breite*9/16+'px';
+    flaeche.scrollLeft=x*flaeche.scrollWidth-w/2;
+    flaeche.scrollTop=y*flaeche.scrollHeight-h/2;
+    kleiner.setAttribute('aria-disabled',String(stufe===0));
+    groesser.setAttribute('aria-disabled',String(stufe===stufen.length-1));
+    flaeche.classList.toggle('zoombild',stufe>0);
+  }
+  function anzeigen(i){
+    if(i<0||i>=N)return;
+    index=i;
+    const nr=++auftrag,neu=new Image();
+    links.setAttribute('aria-disabled',String(i===0));
+    rechts.setAttribute('aria-disabled',String(i===N-1));
+    titel.textContent=String(i+1).padStart(2,'0')+' / '+N+' · '+SwLocale.t(STILLS[i].n);
+    bild.alt=motive[i];bild.hidden=true;bild.removeAttribute('src');
+    zustand.textContent=ladenText;
+    zoom(0);
+    neu.onload=async()=>{
+      try{await neu.decode()}catch{}
+      if(nr!==auftrag||!foto.open)return;
+      bild.src=neu.src;bild.hidden=false;zustand.replaceChildren();zoom(0);
+    };
+    neu.onerror=()=>{
+      if(nr!==auftrag||!foto.open)return;
+      const nochmal=document.createElement('button');
+      nochmal.type='button';nochmal.textContent=wort('Bild erneut laden','Recharger l’image','Ricaricare l’immagine','Reload image');
+      nochmal.onclick=()=>{zu.focus();anzeigen(index)};
+      zustand.replaceChildren(nochmal);
+    };
+    neu.src=MEDIA+STILLS[i].f;
+  }
+  auf.onclick=()=>{
+    if(lastLabel<0)return;
+    springe(lastLabel);
+    foto.showModal();melden({gross:true});anzeigen(lastLabel);
+  };
+  function wechsel(i){
+    if(i<0||i>=N)return;
+    springe(i);anzeigen(i);
+  }
+  zu.onclick=()=>foto.close();
+  foto.addEventListener('close',()=>{
+    ++auftrag;griff=null;melden({gross:false});
+    bild.removeAttribute('src');auf.focus({preventScroll:true});
+    bewegen(fToP(position));anstoss();
+  });
+  links.onclick=()=>wechsel(index-1);rechts.onclick=()=>wechsel(index+1);
+  kleiner.onclick=()=>zoom(stufe-1);groesser.onclick=()=>zoom(stufe+1);
+  foto.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='+'||e.key==='=')zoom(stufe+1);
+    else if(e.key==='-')zoom(stufe-1);
+    else if(e.key==='0')zoom(0);
+    else if(e.key==='ArrowRight'&&!stufe)wechsel(index+1);
+    else if(e.key==='ArrowLeft'&&!stufe)wechsel(index-1);
+    else if(stufe&&e.key.startsWith('Arrow')){
+      flaeche.scrollBy(...{ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowDown:[0,60],ArrowUp:[0,-60]}[e.key]);
+    }else return;
+    e.preventDefault();
+  });
+  flaeche.onpointerdown=e=>{
+    if(!stufe||e.pointerType==='touch'||e.button!==0)return;
+    griff=[e.clientX+flaeche.scrollLeft,e.clientY+flaeche.scrollTop];flaeche.setPointerCapture(e.pointerId);
+  };
+  flaeche.onpointermove=e=>{if(griff)flaeche.scrollTo(griff[0]-e.clientX,griff[1]-e.clientY)};
+  flaeche.onlostpointercapture=()=>{griff=null};
+  new ResizeObserver(()=>{if(foto.open)zoom(stufe)}).observe(flaeche);
+}
+
+const aktivImBild=new Set();function show(k,op,sc,extra){aktivImBild.add(layers[k]);const L=layers[k].style;L.visibility="visible";L.opacity=op;L.transform="scale("+sc.toFixed(4)+")"+(extra||"")}const tl=document.getElementById("tl"),tlNum=document.getElementById("tlnum"),tlOf=document.getElementById("tlof"),tlPh=document.getElementById("tlph"),tlFill=document.getElementById("tlfill"),tlHead=document.getElementById("tlhead");const TL_END=TIMELINE[TIMELINE.length-1];tlOf.textContent="/ "+TL_END;const tlTicks=TIMELINE.map(m=>{const d=document.createElement("i");d.className="tick";d.style.left=m/TL_END*100+"%";document.getElementById("tlrail").insertBefore(d,tlHead);return d});let tlShown=-1,tlPhase=-1;function timeline(f){const k=clamp(f,0,TIMELINE.length-1),i=Math.min(TIMELINE.length-2,Math.floor(k));const m=TIMELINE[i]+(TIMELINE[i+1]-TIMELINE[i])*(k-i),w=(m/TL_END*100).toFixed(2)+"%";tlFill.style.width=w;tlHead.style.left=w;tlTicks.forEach((d,j)=>d.classList.toggle("done",TIMELINE[j]<=m+.01));const n=Math.round(m);if(n!==tlShown){tlNum.textContent=String(n).padStart(2,"0");tlShown=n}const ph=Math.min(PHASES.length-1,Math.round(k));if(ph!==tlPhase){tlPh.textContent=PHASES[ph];tlPhase=ph}tl.style.opacity=(1-clamp((f-(TIMELINE.length-1))*1.5)).toFixed(3)}function hideAll(){for(const L of aktivImBild){L.style.opacity=0;L.style.visibility="hidden";L.style.clipPath="none";L.style.filter="none"}aktivImBild.clear();filmLayer.style.opacity=0}function intro(it,now){hideAll();scan.style.opacity=0;flash.style.opacity=0;tl.style.opacity=0;const tw=5,sc=1.03+INTRO_PUSH*(1-smooth(it));const a=smooth(clamp((it-INTRO_FADE[0])/(INTRO_FADE[1]-INTRO_FADE[0])));show(0,1,sc);show(tw,1-a,sc);setLabel(a<.5?tw:0);h1.style.letterSpacing=.6-.38*easeOut(clamp(it*1.4))+"em"}function build(p,now){const f=pToF(p);timeline(f);let i=Math.floor(f);if(i>=N-1)i=N-2;const raw=f-i,t=smooth(clamp((raw-HOLD)/(1-2*HOLD)));const nxt=STILLS[i+1];const inFilm=!!fctx&&!ruhig.matches&&i<SEG.length-1&&filmBereit(f);const ex=clamp(f/EXT_STEPS),e=.5*ex+.5*Math.sin(ex*Math.PI/2);const extScale=1.03+PUSH*e+(inFilm?0:Math.min(vel*9,.035)+BEAT*Math.sin(Math.PI*t));const scaleFor=k=>STILLS[k].ext?extScale:1.03+.05*clamp(f-k+1,0,2)/2;const spare=(extScale-1)/(2*extScale)*100;const drift=-spare*PAN*e;const tx=" translateX("+drift.toFixed(3)+"%)";hideAll();scan.style.opacity=0;if(inFilm){const backup=t<.5?i:i+1;show(backup,1,scaleFor(backup),STILLS[backup].ext?tx:"");const k=smooth(clamp(f-EXT_STEPS));filmLayer.style.opacity=1;filmLayer.style.transform="scale("+mix(extScale,1.02,k).toFixed(4)+") translateX("+mix(drift,0,k).toFixed(3)+"%)";const last=i===N-2;const u=last?clamp(raw/(1-FILM_HOLD)):raw;let sec=i<EXT_STEPS?SEG[i]+(SEG[i+1]-SEG[i])*u:evenSec(SEG[i],SEG[i+1],ramp(u));const a=last&&FILM_END>SEG[N-1]?clamp((raw-(1-FILM_HOLD))/(FILM_HOLD*.5)):0;if(a>0){if(!restAt)restAt=now;sec+=(FILM_END-SEG[N-1])*a*(.5-.5*Math.cos(2*Math.PI*(now-restAt)/1e3/LOOP_S))}else restAt=0;seekFilm(sec);swCheck(sec*12);if(swFlat||fctx.isContextLost?.())filmLayer.style.opacity=0;setLabel(t<.5?i:i+1);endEl.classList.toggle("show",PHONE?f>EXT_STEPS+.8:p>.97);return}if(nxt.t==="zoom"){show(i,1-t,scaleFor(i)*(1+.55*t),tx);layers[i].style.filter="blur("+(t*6).toFixed(1)+"px)";show(i+1,t,1.16-.13*t)}else{show(i,1,scaleFor(i),STILLS[i].ext?tx:"");if(t>0){show(i+1,nxt.t==="fade"?t:1,scaleFor(i+1),nxt.ext?tx:"");if(nxt.t==="rise"){const edge=100-t*100;layers[i+1].style.clipPath="inset("+edge.toFixed(2)+"% 0 0 0)";scan.style.top=edge+"%";scan.style.opacity=Math.sin(Math.PI*t)*.95}}}if(!ruhig.matches&&(STILLS[i].glow||nxt.glow&&t>0)){const g=1+.12*Math.sin(now*.004);layers[STILLS[i].glow?i:i+1].style.filter="brightness("+g.toFixed(3)+")"}setLabel(t<.5?i:i+1);endEl.classList.toggle("show",PHONE?f>EXT_STEPS+.8:p>.97)}const ROOMS=N-1-EXT_STEPS,REEL_ROOMS_END=REEL_FILM+REEL_CUT*ROOMS;function reelF(sec){if(sec<REEL_FILM){const u=sec/REEL_FILM;return EXT_STEPS*(u<.08?smooth(u/.08)*.08:u)}const x=(sec-REEL_FILM)/REEL_CUT,k=Math.min(ROOMS-1,Math.floor(x));return k===ROOMS-1?N-1:EXT_STEPS+1+k+(HOLD-.01)*(x-k)}const hookEl=document.getElementById("hook");if(REEL){document.body.classList.add("reel");hookEl.textContent=REEL_HOOK(TL_END);hookEl.style.opacity=1}let offen=false,gestartet=false;
 function anstoss(){
   if(!offen){offen=true;requestAnimationFrame(frame)}
+}
+function nichtGeladen(i,fehler){
+  setLabel(i);
+  hideAll();
+  scan.style.opacity=tl.style.opacity=hint.style.opacity=0;
+  tl.setAttribute('aria-hidden','true');hint.setAttribute('aria-hidden','true');
+  startBtn.classList.remove('show');endEl.classList.remove('show');
+  startBtn.inert=endEl.inert=true;
+  auf.disabled=true;
+  if(fehler)nichtVerfuegbar(i);
+  else if(statusEl.textContent!==ladenText)statusEl.textContent=ladenText;
 }
 function frame(now){
   offen=false;
   const innen=REEL?0:Math.round(position);
   if(!REEL&&auftakt&&ausfall.has(EXT_STEPS))auftakt=false;
-  if(!REEL&&ausfall.has(innen)){nichtVerfuegbar(innen);return}
+  if(!REEL&&ausfall.has(innen)){nichtGeladen(innen,true);return}
   const bereit=vorhanden.has(innen)&&(!auftakt||vorhanden.has(0)&&vorhanden.has(EXT_STEPS));
   if(!bereit||REEL&&(vorhanden.size!==N||frames.some((b,i)=>!b&&(fehler.get(i)||0)<=2))){
-    if(statusEl.textContent!==ladenText)statusEl.textContent=ladenText;
-    if(!gestartet)setLabel(auftakt?EXT_STEPS:innen);
+    nichtGeladen(auftakt?EXT_STEPS:innen,false);
+    if(auftakt&&vorhanden.has(EXT_STEPS))show(EXT_STEPS,1,1.03+INTRO_PUSH);
     return;
   }
-  statusEl.textContent='';
+  auf.disabled=false;
   if(!gestartet){gestartet=true;introStart=now}
   const it=(now-introStart)/1e3/INTRO;
   if((REEL||auftakt)&&it<1&&!ruhig.matches){
@@ -569,7 +800,11 @@ function frame(now){
     if(cur!==target||vel)anstoss();
   }
   fertigAm=now;
+  if(!REEL&&weich.has(lastLabel))nichtVerfuegbar(lastLabel,true);
+  else if(statusEl.textContent)statusEl.textContent='';
   hint.style.opacity=scrollY>40?0:1;
+  hint.setAttribute('aria-hidden',String(scrollY>40));
+  tl.setAttribute('aria-hidden',String(!Number(tl.style.opacity)));
   startBtn.classList.toggle('show',!REEL&&!auftakt&&scrollY>innerHeight*.5);
   startBtn.inert=!startBtn.classList.contains('show');
   endEl.inert=!endEl.classList.contains('show');

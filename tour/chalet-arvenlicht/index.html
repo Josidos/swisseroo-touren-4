@@ -27,6 +27,16 @@
  const lesen=()=>erlaubt(location.hash)?location.hash:'';
  const links=()=>document.querySelectorAll('.sprachen a').forEach(a=>a.hash=lesen());
  const setzen=h=>fenster.contentWindow.postMessage({projekt,setzen:h},kind);
+ // Die unverdeckte Ansicht darf nur das eigene, eingebettete Chalet öffnen.
+ function format(gross){
+   if(eingebettet){parent.postMessage({projekt,gross},oben);return}
+   const kopf=document.querySelector('header');
+   if(kopf)kopf.inert=gross;
+   fenster.classList.toggle('chaletGross',gross);
+ }
+ const stil=document.createElement('style');
+ stil.textContent='.chaletGross{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;z-index:1000!important}';
+ document.head.append(stil);
  addEventListener('message',e=>{
    const d=e.data;
    if(d?.projekt!==projekt)return;
@@ -35,6 +45,7 @@
      return;
    }
    if(e.source!==fenster.contentWindow||e.origin!==kind)return;
+   if(typeof d.gross==='boolean'){format(d.gross);return}
    if(!(d.bereit===''||erlaubt(d.bereit)||erlaubt(d.ort)))return;
    if(eingebettet){parent.postMessage(d,oben);return}
    if('bereit' in d){
@@ -45,9 +56,15 @@
      links();
    }
  });
- addEventListener('popstate',()=>{links();setzen(lesen())});
+ addEventListener('popstate',()=>{format(false);links();setzen(lesen())});
  addEventListener('pageshow',e=>{if(e.persisted&&!eingebettet){links();setzen(lesen())}});
- if(innen)fenster.src=new URL('ansicht.html?l='+l+lesen(),location.href).href;
- else{ziel.hash=lesen();fenster.dataset.src=ziel.href;links()}
+ // WebKit kann nach Browser-Zurück das alte Unterdokument für
+ // dieselbe Adresse mit geändertem Fragment wiederverwenden.
+ const adresse=innen?new URL('ansicht.html?l='+l,location.href):ziel;
+ const h=lesen();
+ if(h)adresse.searchParams.set('einstieg',h.slice(1));
+ adresse.hash=h;
+ if(innen)fenster.src=adresse.href;
+ else{fenster.dataset.src=adresse.href;links()}
 })();
 </script></body></html>
