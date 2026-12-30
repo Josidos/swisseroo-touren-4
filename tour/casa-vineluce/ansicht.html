@@ -480,7 +480,7 @@ window.swFilm=(()=>{
    label(spur,SwLocale.t('Playback position')+' · '+titel[i]);
    const info=document.createElement('span');info.className='status';info.setAttribute('role','status');
    stage.append(deck,info);
-   const c={v,i,pm,stage,deck,taste,start,spur,zeit,zoom,info,besucht:false,fehler:false,soll:null};
+   const c={v,i,pm,stage,deck,taste,start,spur,zeit,zoom,info,besucht:false,fehler:false,soll:null,selbst:false};
    if(wiederanlauf){
      // Auch eine Anfrage ohne Antwort muss sich vom selben Film aus neu starten lassen.
      let frist,puffer;
@@ -532,6 +532,9 @@ window.swFilm=(()=>{
    window.swVorschau?.(c,warten);
    taste.onclick=()=>waehlen(c);
    start.onclick=()=>{
+     // Läuft der Film gerade erst von selbst an, war «Start» gemeint, nicht «Pause».
+     const eben=c.selbst&&v.currentTime<.6;c.selbst=false;
+     if(eben&&!v.paused&&!c.fehler)return;
      if(v.paused||c.fehler)spielen(c);else{c.anlaufen=false;v.pause()}
    };
    spur.oninput=()=>{const t=Number(spur.value);c.anlaufen=false;v.pause();suchen(c,t)};
@@ -705,7 +708,7 @@ window.swFilm=(()=>{
    wechsel(c);
    // Beim Vorbeiscrollen keinen Videodecoder starten. Die Taste reagiert sofort.
    if((ufer||!szenen)&&c&&!c.besucht&&!ruhe.matches)wartezeit=setTimeout(()=>{
-     if(aktiv===c&&sichtbar()&&!ruhe.matches&&!c.besucht&&!document.hidden&&!document.querySelector('dialog[open]'))spielen(c);
+     if(aktiv===c&&sichtbar()&&!ruhe.matches&&!c.besucht&&!document.hidden&&!document.querySelector('dialog[open]')){c.selbst=true;spielen(c)}
    },300);
  }
  function setzen(h){
