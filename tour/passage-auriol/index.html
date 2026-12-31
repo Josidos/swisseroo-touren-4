@@ -34,9 +34,18 @@
  const links=()=>document.querySelectorAll('.sprachen a').forEach(a=>a.hash=lesen());
  // Nach einem Verlaufsschritt können im alten Film noch Zeitmeldungen unterwegs sein.
  let folge=0;
+ // Der Dialog ist manchmal schon sichtbar, während die erste Taste noch oben ankommt.
+ if(miralac&&!innen)addEventListener('keydown',e=>{
+   if(e.key!=='Escape'||e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+   const h=lesen();
+   if(!h.startsWith('#gross-')||!fenster.contentWindow)return;
+   e.preventDefault();
+   fenster.contentWindow.postMessage({projekt,schliessen:h},kind);
+ });
  // WebKit kann nach einem Sprachwechsel die erste Taste im mittleren Rahmen belassen.
  if(bilddialog&&innen)addEventListener('keydown',e=>{
-   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.target!==document.body)return;
+   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+   if(e.target!==document.body&&!(miralac&&e.target===fenster&&e.key==='Escape'))return;
    if(e.key!=='Escape'&&e.key!=='Tab')return;
    const dialog=fenster.contentDocument?.getElementById('fotoansicht');
    if(!dialog?.open)return;
@@ -57,6 +66,11 @@
    const d=e.data;
    if(d?.projekt!==projekt)return;
    if(eingebettet&&e.source===parent&&e.origin===oben){
+     // Im mittleren Rahmen bleibt nach dem Blättern noch die ursprüngliche Adresse.
+     if(miralac&&erlaubt(d.schliessen)&&d.schliessen.startsWith('#gross-')){
+       fenster.contentWindow.postMessage({projekt,schliessen:d.schliessen},kind);
+       return;
+     }
      if(d.fokus===lesen())bildfokus();
      if(d.setzen===''||erlaubt(d.setzen))setzen(d.setzen,d.folge);
      return;

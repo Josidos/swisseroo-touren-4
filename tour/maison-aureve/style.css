@@ -2810,3 +2810,63 @@ button:focus-visible,
     transition: none !important;
   }
 }
+#panel-body .panel-num {
+  display: none;
+}
+#panel-body .panel-title {
+  font-size: 30px;
+  line-height: 1.15;
+}
+body .exterior-hint {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: none;
+  color: #fff;
+  opacity: 1;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #10171de6;
+  max-width: calc(100vw - 32px);
+}
+body.has-arrived .exterior-hint {
+  opacity: 1;
+}
+body .exterior-hint.is-hidden,
+body .scene-exterior.is-entering .exterior-hint,
+body .scene-exterior.panel-open .exterior-hint {
+  opacity: 0;
+}
+.hotspot-label {
+  padding: 8px 13px 9px 20px;
+  gap: 4px;
+  border-radius: 3px;
+}
+.hotspot-label::before {
+  left: 6px;
+  width: 9px;
+}
+.hotspot-label-room {
+  font-size: 12px;
+  letter-spacing: .1em;
+}
+.hotspot-label-cta {
+  font-size: 19px;
+}
+.pano-hud .hud-hint {
+  font-size: 14px;
+  letter-spacing: .02em;
+  line-height: 1.4;
+  text-transform: none;
+}
+@media (max-width: 767px), (max-height: 560px) {
+  #floor-panel {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  #panel-body .panel-title {
+    font-size: 25px;
+  }
+  .hotspot-label-cta {
+    font-size: 17px;
+  }
+}
