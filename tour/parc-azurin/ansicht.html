@@ -56,6 +56,9 @@ body .swnav #galeriewahl:hover{background:#a8481a}
 @media(max-width:899px){
   body .swnav{top:max(10px,env(safe-area-inset-top))!important;bottom:auto!important;right:max(10px,env(safe-area-inset-right))}
 }
+@media(max-width:670px) and (orientation:portrait){
+  html.weiter:not(.kino) body .swnav{top:0!important;left:0!important;right:0!important;max-width:none;justify-content:flex-end;padding:max(8px,env(safe-area-inset-top)) 9px 8px;background:#17141f}
+}
 .pmedia .frame{contain:layout paint;isolation:isolate}
 .pmedia .frame__in{position:absolute;inset:0;contain:strict}
 .phero{contain:strict}
@@ -187,6 +190,13 @@ body .pinfo__desc{margin:0;grid-column:auto;font-size:clamp(18px,1.5vw,28px);lin
     <script>(()=>{
  const $=s=>document.getElementById(s);
  const film=window.swFilm;
+ // Unter dem Titelbild bekommen die Knöpfe eine deckende Leiste, sonst liegen sie auf den Bildzählern.
+ const schmal=matchMedia('(max-width:670px) and (orientation:portrait)');
+ addEventListener('scroll',()=>{
+   const weiter=scrollY>innerHeight*.5;document.documentElement.classList.toggle('weiter',weiter);
+   const unten=weiter&&schmal.matches?document.querySelector('.swnav').getBoundingClientRect().bottom:-Infinity;
+   for(const z of document.querySelectorAll('.pm .bildknopf span'))z.style.visibility=z.getBoundingClientRect().top<unten+2?'hidden':'';
+ },{passive:true});
  const hoch=document.body.dataset.folio==='22';
  const insel=document.body.dataset.folio==='20';
  const azurin=document.body.dataset.folio==='23';
