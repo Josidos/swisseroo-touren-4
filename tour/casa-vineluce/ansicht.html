@@ -371,9 +371,10 @@ body .sw-film .sprungbild.aktiv{visibility:visible}
 body .sw-film.wartet .sprungbild{filter:brightness(.68)}
 body .pm--video .sw-film:is(.gross,:fullscreen){grid-template-rows:minmax(0,1fr) 54px 58px}
 body .pm--video .sw-film .film__play{
-  position:absolute;inset:0 0 112px 0;grid-area:auto;margin:auto;
+  /* Mitte über dem Bild, ohne Dehnung: iOS zieht einen Knopf mit inset sonst auf volle Höhe. */
+  position:absolute;inset:calc((100% - 112px) / 2) auto auto 50%;grid-area:auto;margin:0;
   border:1px solid #fff9;border-radius:28px;padding:10px 20px;width:max-content;height:max-content;
-  background:#17141fef;color:white;transform:none;cursor:pointer;
+  background:#17141fef;color:white;transform:translate(-50%,-50%);cursor:pointer;
   font:500 16px/1.25 var(--font),system-ui;
 }
 body .pm--video .sw-film .film__play[hidden]{display:none}
