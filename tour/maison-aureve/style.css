@@ -2315,6 +2315,11 @@ body.is-ready .exterior-hint {
 #panel-body .panel-plan:has(img) {
   display: grid;
 }
+@media (min-width: 768px) {
+  #scene-exterior.panel-open .stage {
+    transform: none;
+  }
+}
 #scene-exterior.panel-open .exterior-copy {
   opacity: 0;
   visibility: hidden;

@@ -1,6 +1,20 @@
 <!doctype html>
 <html lang="en">
-<head><script src="./sprache.js"></script><script>for(const [k,v] of Object.entries({"The glass living pavilion, seen from the pool terrace":["Blick von der Poolterrasse auf den verglasten Wohnpavillon","Le pavillon de séjour vitré vu depuis la terrasse de la piscine","Il padiglione giorno vetrato visto dalla terrazza della piscina"]}))SwLabels[SwLocale.key(k)]=v;
+<head><style>
+    html[data-vr-laden]::after{content:attr(data-vr-laden);position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);max-width:85%;width:max-content;border-radius:28px;padding:12px 18px;color:#fff;background:#17141fee;font:16px/1.3 system-ui,sans-serif;text-align:center}
+    html[data-vr-laden] body>*:not(.stage),#heroDay:not([src]){visibility:hidden}
+  </style><script>
+    const brLang=new URLSearchParams(location.search).get('l');
+    document.documentElement.dataset.vrLaden=({de:'Rundgang wird geladen …',fr:'Chargement de la visite…',it:'Caricamento della visita…',en:'Loading the tour…'})[brLang]||'Loading the tour…';
+    document.addEventListener('DOMContentLoaded',()=>{delete document.documentElement.dataset.vrLaden},{once:true});
+    const brTagHD='tag-hd.webp',brTagKlein='bild-hero_day.webp';
+    let brRaumstart=/^#(?:terrasse|living|bedroom|bath|pool)(?:~|$)/.test(location.hash);
+    const brVorab=document.createElement('link');
+    brVorab.rel='preload';brVorab.as='image';brVorab.fetchPriority='high';
+    brVorab.href=brRaumstart?brTagKlein:brTagHD;
+    document.head.append(brVorab);
+    document.documentElement.style.setProperty('--vrTag','url('+brVorab.href+')');
+  </script><script src="./sprache.js"></script><script>for(const [k,v] of Object.entries({"The glass living pavilion, seen from the pool terrace":["Blick von der Poolterrasse auf den verglasten Wohnpavillon","Le pavillon de séjour vitré vu depuis la terrasse de la piscine","Il padiglione giorno vetrato visto dalla terrazza della piscina"]}))SwLabels[SwLocale.key(k)]=v;
 for(const [k,v] of Object.entries({"Scroll":"Scorra","Step inside":"Entri","Explore the house":"Esplori la casa","Hover a part of the house, tap to go in.":"Selezioni un’ala e tocchi per entrare.","Drag or scroll to walk":"Trascini o scorra per avanzare","Time of day, day to night":"Scelga l’ora","Skip →":"Salti →","Close":"Chiudi","Back to the house":"Torni alla casa","Step into the living room":"Entri in soggiorno","Back to the bedroom":"Torni alla camera","Drag to look around the room":"Trascini per guardarsi intorno","Start the 360 tour":"Inizi la visita a 360°","@c034eb3e":"Scorra per aprire · Trascini per ruotare · Scelga un’ala"}))if(SwLabels[k])SwLabels[k][2]=v;</script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
@@ -303,7 +317,7 @@ for(const [k,v] of Object.entries({"Scroll":"Scorra","Step inside":"Entri","Expl
   @media (max-width: 760px) { .lift-ui { right: 14px; left: 14px; width: auto; top: auto; bottom: 18px; transform: none; padding: 20px; }
     body.lift.zooming .lift-ui, body.lift.arrived .lift-ui, body.lift.inside .lift-ui { transform: translateY(16px); } .lift-ui .num { height: 64px; font-size: 64px; line-height: 64px; } }
 </style>
-<style>html,body{max-width:100%;overflow-x:clip}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffb37a!important;outline-offset:-3px!important}button{overflow-wrap:normal}.site-header,.crumbs{display:none!important}#stage{max-width:100%}</style><link rel="preload" as="image" href="bild-hero_day.webp" fetchpriority="high"><style>body .stage{background:#282420 url('bild-hero_day.webp') center/cover no-repeat}
+<style>html,body{max-width:100%;overflow-x:clip}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffb37a!important;outline-offset:-3px!important}button{overflow-wrap:normal}.site-header,.crumbs{display:none!important}#stage{max-width:100%}</style><style>body .stage{background:#282420 var(--vrTag) center/cover no-repeat}
 body .top{padding:10px 26px;gap:26px;background:linear-gradient(#110c09b8,transparent)}
 body #home,.nav a,.pill,.room,.resBtn,#brZoom button,#vrEin,#vrWege button,body .sky input{min-width:44px;min-height:44px;touch-action:manipulation}
 #home,.nav a{display:inline-flex;align-items:center;justify-content:center;color:white;text-shadow:0 1px 5px #000}
@@ -455,8 +469,12 @@ body .hot,#card .pill{min-height:45px}
 body.cardOpen #hots{visibility:hidden}
 #rooms .room:not(.on){color:#f7f4f0}
 #dock .dock-right .sky input{touch-action:pan-y}
+
+/* Im Rundgang bleibt die äussere Anfrage erreichbar, ausser im Vollbild. */
+:root:not(:fullscreen) body.vrInnen:not(.vrGross) [data-enquire]{display:none}
+body.vrInnen .top .nav{margin-left:auto}
 </style></head>
-<body>
+<body><script>document.body.classList.toggle("vrInnen",parent!==window)</script>
 <section class="stage">
   <canvas id="flyCv" aria-hidden="true"></canvas>
   <div class="zoomer" id="zoomer">
@@ -557,8 +575,8 @@ body.cardOpen #hots{visibility:hidden}
   <p class="h">Hover a part of the house, tap to go in.</p>
 </aside>
 
-<button class="pill skip" id="skip">Skip &rarr;</button>
-<button class="pill back" id="back">&larr; Back to the canyon</button>
+<button class="pill skip" id="skip" inert>Skip &rarr;</button>
+<button class="pill back" id="back" inert>&larr; Back to the canyon</button>
 <button class="pill walkBack" id="walkBack">&larr; Back to the living room</button>
 <div class="walkHint" id="walkHint"><b>&uarr;</b> Drag or scroll to walk</div>
 
@@ -616,7 +634,16 @@ body.cardOpen #hots{visibility:hidden}
 </div>
 
 <script>SwLocale.change(SwLocale.code);</script><script src="./three.min.js"></script>
-<script>const brRuhig=matchMedia("(prefers-reduced-motion: reduce)");const LIFT_MODE=new URLSearchParams(location.search).has("lift");const SMALL_SCREEN=Math.min(screen.width,screen.height)<820;const PIC=name=>`media/${name}_hd.jpg`;const V=f=>LIFT_MODE?f.replace(/.jpg$/,"_v.jpg"):f;const HERO_DAY="bild-hero_day.webp";const HERO_DAY_SHARP=null;const DOOR_DAY_SHARP=null;const HERO_NIGHT="bild-hero_night.webp";const TOD_LABELS=["Golden hour","Sunset","Blue hour"];const ZOOM_SCALE=2.6;const _VIEW_ZOOM=4.2;const ZOOM_MS=LIFT_MODE?2e3:3200;const ZOOM_EASE="cubic-bezier(.42,.0,.22,1)";const DOOR_AT=LIFT_MODE?1050:1900;const DOOR_FADE_MS=LIFT_MODE?800:1200;const USE_REVEAL_CLIP=false;const REVEAL_CLIP="media/reveal.mp4";const REVEAL_SPEED=3.1;const DIVE_SCALE=1.45;const DIVE_MS=LIFT_MODE?1150:1400;const ROOM_AT=LIFT_MODE?380:520;const ROOM_FADE_MS=LIFT_MODE?600:800;const MOVE_SCALE=1.6;const MOVE_MS=1200;const MOVE_ROOM_AT=450;const FADE_MS=450;const ROOMS=[{id:"living",label:"Living",img:"living",pano:"pano360_living",night:"pano360_living_night",title:"Living pavilion",sub:"Glass on three sides \xB7 the canyon framed",look:1.373,hots:[{to:"pool",u:.53,v:.6,label:"Pool terrace"},{to:"bedroom",u:1.118,v:.6,label:"Bedroom wing"}]},{id:"bedroom",label:"Bedroom",img:"bedroom",pano:"pano360_bedroom",night:"pano360_bedroom_night",title:"Bedroom wing",sub:"Timber-lined \xB7 one window on the rock",hots:[{to:"living",u:1.267,v:.6,label:"Living pavilion",left:true},{to:"bath",u:1.549,v:.62,label:"Bathing room"}]},{id:"bath",label:"Bathing",img:"bath",pano:"pano360_bath",night:"pano360_bath_night",title:"Bathing room",sub:"Stone bath \xB7 walled courtyard",hots:[{to:"bedroom",u:1.373,v:.6,label:"Back to the bedroom"}]},{id:"pool",label:"Pool terrace",img:"pool",pano:"pano360_pool",night:"pano360_pool_night",title:"Pool terrace",sub:"The long pool runs out to the canyon",hots:[{to:"living",u:.176,v:.62,label:"Living pavilion"}]}];const P360={front:3168/5576,fov:140,fovMin:60,fovMax:150,pannini:1.5,drift:1.2,driftAfter:4,throw:4,maxSpin:.25,walkMs:LIFT_MODE?1e3:1200,push:.74,lean:.75,blur:0,landMs:750,arriveWalkMs:LIFT_MODE?1100:1400,leadMs:260,enter:.88,arrive:.94,arriveMs:LIFT_MODE?1400:2e3,fadeMs:LIFT_MODE?700:900,relightMs:1400};const FLOORS_JSON="media/wings.json";const LOBBY_LEVEL=null,SKYPOOL_LEVEL=null;const FLOOR_ROUND=.0045;const PIC_ASPECT=2752/1536;const TOWER_NAMES={A:"Villa Rochebrune"};const RESIDENCE_LABEL="Villa Rochebrune";const DOOR_STILL="bild-door.webp";const HAS_DOOR_NIGHT=true;const DOOR_NIGHT=HAS_DOOR_NIGHT?"bild-door_night.webp":PIC("door"),DOOR_NIGHT_SHARP=V("media/door_night_2x.jpg");const DOOR_HOT_DAY={u:.5,v:.64},DOOR_HOT_NIGHT={u:.5,v:.64};let dayDoorSrc=DOOR_STILL;let nightDoorReady=false;const FIT_BELOW=LIFT_MODE?.9:1.6;const DOOR_HOTS=[{to:"reveal",u:.5,v:.64,label:"Step inside"}];const RESIDENCE={beds:"3",area:"502 m²",balcony:"86 m²",view:"The canyon",price:"CHF 9’750’000"};const ENQUIRY_ENDPOINT="";const $=s=>document.querySelector(s);const body=document.body,vRev=$("#vReveal"),stills=[$("#sA"),$("#sB")],zoomer=$("#zoomer");let front=0,current="";$("#heroDay").src=HERO_DAY;$("#litDay").setAttribute("href",HERO_DAY);if(USE_REVEAL_CLIP)vRev.src=REVEAL_CLIP;document.documentElement.style.setProperty("--zoom",ZOOM_MS/1e3+"s");document.documentElement.style.setProperty("--zoomEase",ZOOM_EASE);document.documentElement.style.setProperty("--doorfade",DOOR_FADE_MS/1e3+"s");const tod=$("#tod"),todLabel=$("#todLabel");function setTod(v){if(v>0&&!$("#heroNight").src){$("#heroNight").src=HERO_NIGHT;$("#litNight").setAttribute("href",HERO_NIGHT)}const t=v/1e3;$("#heroNight").style.opacity=t;$("#litNight").setAttribute("opacity",t);todLabel.textContent=TOD_LABELS[t<.34?0:t<.7?1:2];orb(tod,t)}tod.addEventListener("input",()=>{setTod(+tod.value);if(LIFT_MODE&&liftGlowImg&&+tod.value/1e3>.5!==liftGlowImg.src.includes("night")){liftGlowImg=null;liftPrepGlows()}if(LIFT_MODE&&+tod.value/1e3<=.5)liftPreloadDay()});let liftDayP=null;function liftPreloadDay(){if(liftDayP||!window.THREE||!panoInit())return;liftDayP=(async()=>{for(const r of ROOMS){await panoTex(r);await new Promise(ok=>setTimeout(ok,200))}})()}setTod(0);const roomsNav=$("#rooms");ROOMS.forEach(r=>{const b=document.createElement("button");b.className="room";b.dataset.id=r.id;b.textContent=r.label;b.addEventListener("click",()=>showRoom(r.id));roomsNav.appendChild(b)});if(!ROOMS.some(r=>r.night))body.classList.add("nonight");$("#cBeds").textContent=RESIDENCE.beds;$("#cArea").textContent=RESIDENCE.area;$("#cBal").textContent=RESIDENCE.balcony;$("#cView").textContent=RESIDENCE.view;$("#cPrice").textContent=RESIDENCE.price;$("#resBtn").addEventListener("click",e=>{e.stopPropagation();body.classList.toggle("cardOpen")});addEventListener("pointerdown",e=>{if(body.classList.contains("cardOpen")&&!e.target.closest("#card, #resBtn"))body.classList.remove("cardOpen")});const hotsLayer=$("#hots");let hotsFor=null;const stageEl=document.querySelector(".stage");const VW=()=>stageEl.clientWidth||innerWidth,VH=()=>stageEl.clientHeight||innerHeight;function coverPos(el,u,v){const nw=el.naturalWidth||el.videoWidth||16,nh=el.naturalHeight||el.videoHeight||9;const W=VW(),H=VH();const s=el.classList&&el.classList.contains("fit")?Math.min(W/nw,H/nh):Math.max(W/nw,H/nh);return[(W-nw*s)/2+u*nw*s,(H-nh*s)/2+v*nh*s]}function placeHots(){if(!hotsFor)return;let vorige;hotsLayer.querySelectorAll(".hot").forEach((b,i)=>{const h=hotsFor.list[i],p=hotsFor.el==="pano"?panoPos(h.u,h.v):coverPos(hotsFor.el,h.u,h.v);b.style.display=p?"":"none";const c=$("#card").getBoundingClientRect(),cardOn=p&&c.width&&getComputedStyle($("#card")).opacity>.1;const flip=h.left||cardOn&&p[0]<c.left&&p[0]+b.offsetWidth-22>c.left-8&&p[1]>c.top-30&&p[1]<c.bottom+30;b.classList.toggle("left",!!flip);const shift=flip?b.offsetWidth-44:0;const tx=Math.max(30,Math.min(innerWidth-b.offsetWidth+8,(p||[0])[0]-shift));if(p){
+<script>const brRuhig=matchMedia("(prefers-reduced-motion: reduce)");const LIFT_MODE=new URLSearchParams(location.search).has("lift");const SMALL_SCREEN=Math.min(screen.width,screen.height)<820;const PIC=name=>`media/${name}_hd.jpg`;const V=f=>LIFT_MODE?f.replace(/.jpg$/,"_v.jpg"):f;let HERO_DAY=brVorab.href;const HERO_DAY_SHARP=null;const DOOR_DAY_SHARP=null;const HERO_NIGHT="bild-hero_night.webp";const TOD_LABELS=["Golden hour","Sunset","Blue hour"];const ZOOM_SCALE=2.6;const _VIEW_ZOOM=4.2;const ZOOM_MS=LIFT_MODE?2e3:3200;const ZOOM_EASE="cubic-bezier(.42,.0,.22,1)";const DOOR_AT=LIFT_MODE?1050:1900;const DOOR_FADE_MS=LIFT_MODE?800:1200;const USE_REVEAL_CLIP=false;const REVEAL_CLIP="media/reveal.mp4";const REVEAL_SPEED=3.1;const DIVE_SCALE=1.45;const DIVE_MS=LIFT_MODE?1150:1400;const ROOM_AT=LIFT_MODE?380:520;const ROOM_FADE_MS=LIFT_MODE?600:800;const MOVE_SCALE=1.6;const MOVE_MS=1200;const MOVE_ROOM_AT=450;const FADE_MS=450;const ROOMS=[{id:"living",label:"Living",img:"living",pano:"pano360_living",night:"pano360_living_night",title:"Living pavilion",sub:"Glass on three sides \xB7 the canyon framed",look:1.373,hots:[{to:"pool",u:.53,v:.6,label:"Pool terrace"},{to:"bedroom",u:1.118,v:.6,label:"Bedroom wing"}]},{id:"bedroom",label:"Bedroom",img:"bedroom",pano:"pano360_bedroom",night:"pano360_bedroom_night",title:"Bedroom wing",sub:"Timber-lined \xB7 one window on the rock",hots:[{to:"living",u:1.267,v:.6,label:"Living pavilion",left:true},{to:"bath",u:1.549,v:.62,label:"Bathing room"}]},{id:"bath",label:"Bathing",img:"bath",pano:"pano360_bath",night:"pano360_bath_night",title:"Bathing room",sub:"Stone bath \xB7 walled courtyard",hots:[{to:"bedroom",u:1.373,v:.6,label:"Back to the bedroom"}]},{id:"pool",label:"Pool terrace",img:"pool",pano:"pano360_pool",night:"pano360_pool_night",title:"Pool terrace",sub:"The long pool runs out to the canyon",hots:[{to:"living",u:.176,v:.62,label:"Living pavilion"}]}];const P360={front:3168/5576,fov:140,fovMin:60,fovMax:150,pannini:1.5,drift:1.2,driftAfter:4,throw:4,maxSpin:.25,walkMs:LIFT_MODE?1e3:1200,push:.74,lean:.75,blur:0,landMs:750,arriveWalkMs:LIFT_MODE?1100:1400,leadMs:260,enter:.88,arrive:.94,arriveMs:LIFT_MODE?1400:2e3,fadeMs:LIFT_MODE?700:900,relightMs:1400};const FLOORS_JSON="media/wings.json";const LOBBY_LEVEL=null,SKYPOOL_LEVEL=null;const FLOOR_ROUND=.0045;const PIC_ASPECT=2752/1536;const TOWER_NAMES={A:"Villa Rochebrune"};const RESIDENCE_LABEL="Villa Rochebrune";const DOOR_STILL="bild-door.webp";const HAS_DOOR_NIGHT=true;const DOOR_NIGHT=HAS_DOOR_NIGHT?"bild-door_night.webp":PIC("door"),DOOR_NIGHT_SHARP=V("media/door_night_2x.jpg");const DOOR_HOT_DAY={u:.5,v:.64},DOOR_HOT_NIGHT={u:.5,v:.64};let dayDoorSrc=DOOR_STILL;let nightDoorReady=false;const FIT_BELOW=LIFT_MODE?.9:1.6;const DOOR_HOTS=[{to:"reveal",u:.5,v:.64,label:"Step inside"}];const RESIDENCE={beds:"3",area:"502 m²",balcony:"86 m²",view:"The canyon",price:"CHF 9’750’000"};const ENQUIRY_ENDPOINT="";const $=s=>document.querySelector(s);const body=document.body,vRev=$("#vReveal"),stills=[$("#sA"),$("#sB")],zoomer=$("#zoomer");let front=0,current="";function brTagbild(src){
+    HERO_DAY=src;
+    $('#heroDay').src=src;
+    $('#litDay').setAttribute('href',src);
+    document.documentElement.style.setProperty('--vrTag','url('+src+')');
+  }
+  $('#heroDay').addEventListener('error',()=>{
+    if(HERO_DAY.endsWith(brTagHD))brTagbild(brTagKlein);
+  },{once:true});
+  $('#heroDay').src=HERO_DAY;$("#litDay").setAttribute("href",HERO_DAY);if(USE_REVEAL_CLIP)vRev.src=REVEAL_CLIP;document.documentElement.style.setProperty("--zoom",ZOOM_MS/1e3+"s");document.documentElement.style.setProperty("--zoomEase",ZOOM_EASE);document.documentElement.style.setProperty("--doorfade",DOOR_FADE_MS/1e3+"s");const tod=$("#tod"),todLabel=$("#todLabel");function setTod(v){if(v>0&&!$("#heroNight").src){$("#heroNight").src=HERO_NIGHT;$("#litNight").setAttribute("href",HERO_NIGHT)}const t=v/1e3;$("#heroNight").style.opacity=t;$("#litNight").setAttribute("opacity",t);todLabel.textContent=TOD_LABELS[t<.34?0:t<.7?1:2];orb(tod,t)}tod.addEventListener("input",()=>{setTod(+tod.value);if(LIFT_MODE&&liftGlowImg&&+tod.value/1e3>.5!==liftGlowImg.src.includes("night")){liftGlowImg=null;liftPrepGlows()}if(LIFT_MODE&&+tod.value/1e3<=.5)liftPreloadDay()});let liftDayP=null;function liftPreloadDay(){if(liftDayP||!window.THREE||!panoInit())return;liftDayP=(async()=>{for(const r of ROOMS){await panoTex(r);await new Promise(ok=>setTimeout(ok,200))}})()}setTod(0);const roomsNav=$("#rooms");ROOMS.forEach(r=>{const b=document.createElement("button");b.className="room";b.dataset.id=r.id;b.textContent=r.label;b.addEventListener("click",()=>showRoom(r.id));roomsNav.appendChild(b)});if(!ROOMS.some(r=>r.night))body.classList.add("nonight");$("#cBeds").textContent=RESIDENCE.beds;$("#cArea").textContent=RESIDENCE.area;$("#cBal").textContent=RESIDENCE.balcony;$("#cView").textContent=RESIDENCE.view;$("#cPrice").textContent=RESIDENCE.price;$("#resBtn").addEventListener("click",e=>{e.stopPropagation();body.classList.toggle("cardOpen")});addEventListener("pointerdown",e=>{if(body.classList.contains("cardOpen")&&!e.target.closest("#card, #resBtn"))body.classList.remove("cardOpen")});const hotsLayer=$("#hots");let hotsFor=null;const stageEl=document.querySelector(".stage");const VW=()=>stageEl.clientWidth||innerWidth,VH=()=>stageEl.clientHeight||innerHeight;function coverPos(el,u,v){const nw=el.naturalWidth||el.videoWidth||16,nh=el.naturalHeight||el.videoHeight||9;const W=VW(),H=VH();const s=el.classList&&el.classList.contains("fit")?Math.min(W/nw,H/nh):Math.max(W/nw,H/nh);return[(W-nw*s)/2+u*nw*s,(H-nh*s)/2+v*nh*s]}function placeHots(){if(!hotsFor)return;let vorige;hotsLayer.querySelectorAll(".hot").forEach((b,i)=>{const h=hotsFor.list[i],p=hotsFor.el==="pano"?panoPos(h.u,h.v):coverPos(hotsFor.el,h.u,h.v);b.style.display=p?"":"none";const c=$("#card").getBoundingClientRect(),cardOn=p&&c.width&&getComputedStyle($("#card")).opacity>.1;const flip=h.left||cardOn&&p[0]<c.left&&p[0]+b.offsetWidth-22>c.left-8&&p[1]>c.top-30&&p[1]<c.bottom+30;b.classList.toggle("left",!!flip);const shift=flip?b.offsetWidth-44:0;const tx=Math.max(30,Math.min(innerWidth-b.offsetWidth+8,(p||[0])[0]-shift));if(p){
       const oben=hotsFor.el==="pano"?Math.max(120,$('#back').getBoundingClientRect().bottom+27):28;
       const unten=hotsFor.el==="pano"?Math.max(oben,Math.min(VH(),innerHeight-$('#dock').offsetHeight)-28):innerHeight-28;
       let y=Math.min(unten,Math.max(oben,p[1]));
@@ -940,6 +967,7 @@ async function brFahrt(L){
 function brStand(){
  if(!brAktiv||brWieder||LIFT_MODE)return;
  const aussen=stage==='tower';
+ if(aussen)brTagZurueck();
  const ziel=aussen?'rundgang':stage==='inside'?current:'terrasse';
  const licht=aussen?+tod.value:+$('#light').value;
  const pose=brPose?.id===ziel?brPose.kamera:null;
@@ -957,6 +985,12 @@ async function vrDetail(el,datei,phase){
    layoutFloors();
  }
 }
+// Beim direkten Raumeinstieg das grosse Aussenbild erst beim Rückweg abrufen.
+function brTagZurueck(){
+ if(!brRaumstart)return;
+ brRaumstart=false;
+ brTagbild(brTagHD);
+}
 function brOeffnen(h){
  const m=/^#(rundgang|terrasse|living|bedroom|bath|pool)(?:~(\d{1,4})(?:@(\d{1,5}),(-?\d{1,5}),(\d{1,7}))?)?$/.exec(h||'#rundgang');
  if(!m)return;
@@ -965,7 +999,7 @@ function brOeffnen(h){
  brWieder=true;
  try{
   backToTowers();tod.value=v;setTod(v);$('#light').value=v;setLight(v/1000);
-  if(ziel==='rundgang')return;
+  if(ziel==='rundgang'){brTagZurueck();return}
   picked=levels.find(L=>L.id===ziel)||levels[0];
   if(ziel==='terrasse'){
     door.src=v>500?DOOR_NIGHT:DOOR_STILL;doorBg.src=door.src;
@@ -1023,7 +1057,6 @@ function brBereit(){
  const melden=()=>parent.postMessage({projekt,bereit:brStartwert||'#rundgang'},location.origin);
  if(parent!==window)melden();
  addEventListener('pageshow',e=>{if(e.persisted&&parent!==window)melden()});
- setTimeout(()=>{if(stage==='tower'&&!brWartet)vrDetail($('#heroDay'),'hero_day','tower')},1200);
 }
 function brBlick(taste){
  const v=PV.cur;if(!PV.on||!v||stage!=='inside')return;

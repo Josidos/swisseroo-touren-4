@@ -358,9 +358,50 @@ function brillant({t,el,block,knopf,vergleich,wahl,liste,lang,datum,zeit,schritt
  titel.forEach((s,i)=>menue.add(new Option(String(i+1).padStart(2,'0')+' · '+s,i)));
  el('chapters').append(menue);
  menue.onchange=()=>fuehrung.filmziel(0,Math.ceil(film.stops[menue.selectedIndex]*1000/film.count)/1000);
+ // Die Filmfläche bleibt stehen. In der frei werdenden Textfläche wechseln
+ // nur Titel und Sprungziele, nicht das Startbild oder der Regler.
+ const szenen=document.createElement('nav');
+ szenen.id='filmfolge';
+ szenen.setAttribute('aria-label',menue.getAttribute('aria-label'));
+ el('board').before(szenen);
+ const nummer=document.createElement('span'),nameSzene=document.createElement('strong');
+ const balken=document.createElement('span');
+ balken.setAttribute('aria-hidden','true');
+ balken.className='abschnitte';
+ const marken=titel.map(()=>balken.appendChild(document.createElement('i')));
+ szenen.append(nummer,nameSzene,balken);
+ const springen=i=>{
+  if(i<0||i>=titel.length)return;
+  menue.selectedIndex=i;menue.onchange();
+  if(!szenen.offsetHeight)el('play').focus({preventScroll:true});
+  else if(i===titel.length-1)links.focus({preventScroll:true});
+ };
+ let aktiv=-1;
+ const links=knopf(szenen,'',()=>springen(aktiv-1));
+ const rechts=knopf(szenen,'',()=>springen(aktiv+1));
+ function folge(i){
+  if(i===aktiv)return;
+  aktiv=i;
+  // Die zweite Szene beginnt bereits vor dem Ende der Startansicht.
+  szenen.closest('.sticky').classList.toggle('mit-folge',i>0);
+  nummer.textContent=menue.getAttribute('aria-label')+' '+String(i+1).padStart(2,'0')+' / '+titel.length;
+  nameSzene.textContent=titel[i];
+  marken.forEach((m,j)=>m.classList.toggle('erreicht',j<=i));
+  const ziel=(taste,index,richtung)=>{
+   taste.disabled=index<0||index>=titel.length;
+   taste.textContent=taste.disabled?'':titel[index];
+   taste.setAttribute('aria-label',t(richtung)+' · '+taste.textContent);
+  };
+  ziel(links,i-1,'Vorige Szene|Scène précédente|Scena precedente|Previous scene');
+  ziel(rechts,i+1,'Nächste Szene|Scène suivante|Scena successiva|Next scene');
+ }
+ folge(0);
  schritt((i,position)=>{
+  folge(i);
   const wert=titel[i]+' · '+position;
-  el('progress').setAttribute('aria-valuetext',wert);
+  const leiste=el('progress');
+  leiste.setAttribute('aria-valuetext',wert);
+  leiste.style.setProperty('--filmstand',leiste.valueAsNumber/10+'%');
   if(menue.selectedIndex!==i)menue.selectedIndex=i;
   el('clip').setAttribute('aria-label',t(film.label)+' · '+titel[i]);
  });
@@ -499,6 +540,13 @@ function brillant({t,el,block,knopf,vergleich,wahl,liste,lang,datum,zeit,schritt
    felder.forEach((e,i)=>e.selectedIndex=Number(String(n)[i])-1);update();
   }}
  ],entwurf);
+ // Wenn beim Drehen die Ganzansicht aktiv war, auch den Schaltzustand
+ // zurücksetzen. So bleiben Eingabefokus und Beschriftung synchron.
+ const hoch=matchMedia('(orientation:portrait)');
+ hoch.addEventListener('change',()=>{
+  const ganz=el('einpassen');
+  if(hoch.matches&&ganz.getAttribute('aria-pressed')==='true')ganz.click();
+ });
 }
 
 // Der Effekt ist eine Illustration über dem jeweils gewählten Foto.

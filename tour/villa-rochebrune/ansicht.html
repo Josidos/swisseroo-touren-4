@@ -338,8 +338,9 @@ body:has(#lb.on){overflow-y:hidden}
 #top{background:linear-gradient(180deg,#17110ef5,#17110ea1)}
 #vrStart{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 17px;background:#a74422;color:white;font:500 14px var(--sans);border:0;border-radius:28px;cursor:pointer;white-space:nowrap}
 #vrStart:hover{background:#833419}
-.vrInnen #top:not(.solid) .btn{display:none}
-#top.solid #vrStart,body:not(.vrInnen) #vrStart{display:none}
+/* Im Rahmen bleibt die Anfrage in der äusseren Leiste erreichbar. */
+body.vrInnen a[href="#enquire"]{display:none}
+body:not(.vrInnen) #vrStart{display:none}
 #storyWrap #load{background:#211812 url('bild-hero_day.webp') center/cover;color:transparent;transition:opacity .24s}
 #storyWrap .cap:not(.center)::before{content:"";position:absolute;inset:-46px -20% -48px -30%;background:radial-gradient(ellipse closest-side,#160d08a6,#160d0880 65%,transparent);z-index:-1;pointer-events:none}
 #storyWrap .cap .facts small,#storyWrap .cap p,#storyWrap .cap .eyebrow{color:#fff;opacity:1}
@@ -421,8 +422,13 @@ body:has(#lb.on){overflow-y:hidden}
 /* Blasse Texte auf dunklem Grund heller, helle Abschnitte bleiben wie bisher. */
 :root{--mut:rgba(255,255,255,.8);--dim:rgba(255,255,255,.72)}
 .block.light .pricebox{--mut:rgba(255,255,255,.8)}
+
+/* Die beiden Abschnitte haben jeweils eigenen Innenabstand. */
+#wings{padding-bottom:clamp(24px,4vw,64px)}
+#plan{padding-top:clamp(24px,4vw,64px)}
+#residence .intro > div > .eyebrow,#details .sechead .eyebrow{color:#a8481a}
 </style></head>
-<body>
+<body><script>document.body.classList.toggle("vrInnen",parent!==window)</script>
 
 <header class="top" id="top">
   <a class="brand" href="#storyWrap">Villa Rochebrune</a>
