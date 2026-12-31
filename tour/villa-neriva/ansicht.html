@@ -154,8 +154,8 @@ html:not(.js) .phero__title,html:not(.js) [data-fade]{opacity:1!important;visibi
  const azurin=document.body.dataset.folio==='23';
  const bucht=document.body.dataset.folio==='27',wald=document.body.dataset.folio==='26',wein=document.body.dataset.folio==='25',serie=bucht||wald||wein||document.body.dataset.folio==='24',mitTitel=azurin||serie;
  const passage=document.body.dataset.folio==='21';
- const bilddialog=bucht||wald||passage||azurin;
- const mitErsatz=hoch||insel||bilddialog;
+ const bilddialog=bucht||wald||passage||azurin||hoch;
+ const mitErsatz=insel||bilddialog;
  const projekt=bucht?'haus-steinbucht':wald?'haus-tannenruh':wein?'casa-vineluce':serie?'villa-serralba':azurin?'parc-azurin':hoch?'tour-miralac':film?'passage-auriol':'villa-neriva',allein=window===parent;
  const fotos=Array.from(document.querySelectorAll('#galerie img'));
  // Die Abdeckung soll nach dem Wischen keine eigene Ebene mehr belegen.
@@ -179,6 +179,8 @@ html:not(.js) .phero__title,html:not(.js) [data-fade]{opacity:1!important;visibi
    fotos[2].alt=wort('Pool direkt vor dem offenen Fitnessraum','Piscine devant la salle de sport ouverte sur la terrasse','Piscina davanti alla palestra aperta sulla terrazza','Pool beside the open gym');
  }
  if(hoch){
+   if(lang===2)fotos[3].alt='la marina dall’alto, una barca tra gli yacht';
+   if(lang===3)fotos[3].alt='the marina from above, a boat between the yachts';
    fotos[6].alt=wort('Die Frau liegt mit hellen Pumps auf den weissen Bootspolstern','La femme porte des escarpins clairs sur les coussins blancs du bateau','La donna indossa scarpe chiare con il tacco sui cuscini bianchi della barca','The woman wears light-coloured heels on the white boat cushions');
    fotos[8].alt=wort('Barfuss vom Boot auf den Holzsteg neben der Festmacherleine','Pieds nus sur le ponton en bois, près de l’amarre','A piedi nudi sul pontile in legno accanto alla cima d’ormeggio','Bare feet on the wooden jetty beside the mooring line');
    fotos[12].alt=wort('Eine Hand an der transparenten Lehne des Sessels','Une main sur le dossier transparent du fauteuil','Una mano sullo schienale trasparente della poltrona','A hand on the transparent back of the armchair');
@@ -245,6 +247,13 @@ html:not(.js) .phero__title,html:not(.js) [data-fade]{opacity:1!important;visibi
    if(serie&&i===-2){position(scrollY+$('auswahl').getBoundingClientRect().top);return}
    if(i<0||mitTitel&&i===0){position(0);return}
    fotos[i].closest('.pm').classList.add('direkt');
+   if(hoch){
+     // Bild und Beschriftung zwischen der festen Leiste und dem unteren Rand halten.
+     const b=fotos[i].closest('.frame').getBoundingClientRect();
+     const kopf=document.querySelector('.swnav').getBoundingClientRect().bottom+10;
+     position(scrollY+b.top+(b.height-innerHeight-kopf)/2);
+     return;
+   }
    const b=fotos[i].getBoundingClientRect();
    position(scrollY+b.top+(b.height-innerHeight)/2);
  }
@@ -253,7 +262,7 @@ html:not(.js) .phero__title,html:not(.js) [data-fade]{opacity:1!important;visibi
    fotos.forEach((f,j)=>{
      if(mitTitel&&j===0)return;
      const b=f.getBoundingClientRect(),d=Math.abs(b.top+(b.height-innerHeight)/2);
-     if(d<min&&b.top<innerHeight*.82&&b.bottom>innerHeight*.18){min=d;i=j}
+     if((d<min||hoch&&d===min&&j===aktuell)&&b.top<innerHeight*.82&&b.bottom>innerHeight*.18){min=d;i=j}
    });
    return i;
  }
@@ -353,6 +362,16 @@ html:not(.js) .phero__title,html:not(.js) [data-fade]{opacity:1!important;visibi
    fotos.forEach((f,i)=>auswahl.add(new Option(nummer(i)+' · '+motive[i],String(i))));
    auswahl.onchange=()=>wechsel(+auswahl.value);
    $('zahl').after(auswahl);
+   if(hoch){
+     // Derselbe Bildindex ist vor dem ersten Öffnen und in der Grossansicht verfügbar.
+     const leiste=document.createElement('div'),wahl=auswahl.cloneNode(true);
+     const zeigen=document.createElement('button');
+     leiste.id='motivleiste';wahl.id='motivwahl';zeigen.id='motivzeigen';
+     zeigen.type='button';zeigen.textContent=gross;
+     zeigen.setAttribute('aria-haspopup','dialog');
+     zeigen.onclick=()=>oeffnen(Number(wahl.value));
+     leiste.append(wahl,zeigen);document.querySelector('.pinfo').append(leiste);
+   }
  }
  let filmszene;
  if(bucht){
@@ -365,6 +384,7 @@ html:not(.js) .phero__title,html:not(.js) [data-fade]{opacity:1!important;visibi
    const id=++vorgang;
    aktuell=i;groesse(false);
    if(auswahl)auswahl.value=String(i);
+   if(hoch)$('motivwahl').value=String(i);
    const f=fotos[i];
    if(filmszene){
      // Waldweg und Einfahrt gehören zur selben Anfahrt im Film.
@@ -433,7 +453,7 @@ html:not(.js) .phero__title,html:not(.js) [data-fade]{opacity:1!important;visibi
    knopf.className='bildknopf';knopf.type='button';
    knopf.setAttribute('aria-haspopup','dialog');
    label(knopf,nummer(i)+' · '+alt(i)+' · '+gross);
-   nr.textContent=nummer(i)+' / '+n;knopf.append(nr);
+   nr.textContent=hoch?auswahl.options[i].text:nummer(i)+' / '+n;knopf.append(nr);
    knopf.onclick=()=>oeffnen(i);
    (mitTitel&&i===0?f.closest('.phero'):f.parentElement).append(knopf);
    return knopf;
@@ -522,7 +542,9 @@ html:not(.js) .phero__title,html:not(.js) [data-fade]{opacity:1!important;visibi
    const erstes=mitTitel?1:0;
    fotos[erstes].closest('.pm').classList.add('direkt');
    ziel.tabIndex=-1;ziel.focus({preventScroll:true});
-   aktuell=erstes;position(scrollY+ziel.getBoundingClientRect().top);
+   aktuell=erstes;
+   if(hoch)ausrichten(erstes);
+   else position(scrollY+ziel.getBoundingClientRect().top);
    merken(stelle(erstes),true);
  }
  galeriewahl.onclick=()=>galerie(true);

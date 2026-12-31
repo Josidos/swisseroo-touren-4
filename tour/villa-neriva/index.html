@@ -22,7 +22,7 @@
  const azurin=document.currentScript.hasAttribute('data-azurin');
  const bucht=document.currentScript.hasAttribute('data-steinbucht'),wald=document.currentScript.hasAttribute('data-tannenruh'),wein=document.currentScript.hasAttribute('data-vineluce'),serie=bucht||wald||wein||document.currentScript.hasAttribute('data-serralba');
  const projekt=bucht?'haus-steinbucht':wald?'haus-tannenruh':wein?'casa-vineluce':serie?'villa-serralba':azurin?'parc-azurin':miralac?'tour-miralac':auriol?'passage-auriol':'villa-neriva',innen=document.getElementById('bild');
- const bilddialog=wald||auriol||azurin;
+ const bilddialog=wald||auriol||azurin||miralac;
  const fenster=innen||document.querySelector('iframe[data-src]');
  if(!fenster)return;
  const ziel=innen?null:new URL(fenster.dataset.src,location.href);
