@@ -188,7 +188,7 @@ function stop(){swEpoch++;swResume=false;const lief=live;
  if(lief&&!v.ended&&!v.seeking&&v.readyState>=1&&Number.isFinite(v.duration)&&v.duration>0)
   desired=current=Math.max(0,Math.min(1,v.currentTime/v.duration));
  clearTimeout(suchlauf);suchlauf=0;angefordert=-1;
- play.textContent='▶ '+t('Start|Lecture|Avvia|Play');status(current)}
+ play.textContent='▶︎ '+t('Start|Lecture|Avvia|Play');status(current)}
 async function start(){
  if(current>=.997){v.currentTime=0;desired=0;status(0)}
  play.textContent='Ⅱ '+t('Pause|Pause|Pausa|Pause');live=true;status(current)
@@ -420,7 +420,7 @@ function pruefen(felder){
  };
 }
 const skip=t('Keine Buchung oder Zahlung. Ihre Eingaben bleiben auf dieser Seite. Über «Anfrage» öffnen Sie den Kontakt.|Aucune réservation ni paiement. Les données restent sur cette page. Le bouton « Demande » ouvre le contact.|Nessuna prenotazione o pagamento. I dati restano su questa pagina. «Richiesta» apre il contatto.|No booking or payment takes place. Your entries remain on this page. Enquiry opens the contact option.')
-put('sample',sample+' · Swisseroo');put('hint',skip);put('calc','Musterrechnung|Exemple de calcul|Esempio di calcolo|Sample estimate');put('ask',inquire+' ↗')
+put('sample',sample+' · Swisseroo');put('hint',skip);put('calc','Musterrechnung|Exemple de calcul|Esempio di calcolo|Sample estimate');put('ask',inquire+' ↗︎')
 const ctr=el('controls'),fields=el('fields'),output=el('summary');let update=()=>{}
 ctr.onsubmit=e=>e.preventDefault();el('ask').onclick=go
 function field(title,o,kind='select'){

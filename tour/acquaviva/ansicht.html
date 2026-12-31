@@ -30,7 +30,7 @@ body main .panel input[type=range]{height:44px;display:block}
 /* Beim Ziehen muss die Vergleichsfläche den Zeiger behalten. */
 body .picture:has(.line) img{pointer-events:none;user-select:none;-webkit-user-drag:none}
 body .picture:has(.line){user-select:none}
-body .picture .line::after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;color:#17141f;background:white;width:36px;height:36px;box-shadow:0 0 10px #17141f52}
+body .picture .line::after{content:'↔︎';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;color:#17141f;background:white;width:36px;height:36px;box-shadow:0 0 10px #17141f52}
 body .block .erlaeuterung{margin-top:20px;color:#332d41}
 body .rechnen{margin-top:15px;border-color:#17141f}
 body .auswahl{margin-top:20px;max-width:42ch;font-size:19px}
@@ -121,7 +121,7 @@ body #studio .panel{position:sticky;top:15px}
 body .block .picture{cursor:crosshair;touch-action:pan-y pinch-zoom}
 body .block .picture>img,body .block .picture>div{pointer-events:none;user-select:none}
 body .picture .grenze{position:absolute;top:0;bottom:0;width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 4px #071a25ab;pointer-events:none;z-index:2}
-body .picture .grenze:not([hidden])::after{content:'↔';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:white;color:#122631;box-shadow:0 0 8px #071a2566}
+body .picture .grenze:not([hidden])::after{content:'↔︎';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:white;color:#122631;box-shadow:0 0 8px #071a2566}
 body .block .teilung:not([hidden]){display:grid;grid-template-columns:max-content 1fr max-content;align-items:center;gap:12px;color:#1a2732;font-size:15px}
 body .block .teilung[hidden],body .picture .grenze[hidden]{display:none}
 body .teilung input{accent-color:#005963;width:100%;padding:0}
