@@ -2332,6 +2332,15 @@ body.is-ready .exterior-hint {
   min-width: 44px;
   min-height: 44px;
 }
+#pano-back {
+  transition-property:
+    background,
+    border-color,
+    color;
+}
+#pano-back:disabled {
+  opacity: .72;
+}
 #pano-back,
 #btn-exit {
   font-size: 13px;
@@ -2360,6 +2369,7 @@ body.is-ready .exterior-hint {
   color: white;
 }
 .ma-weiter {
+  white-space: nowrap;
   padding: 0 16px;
   border: 1px solid #d3c19e;
   font-size: 14px;
@@ -2371,6 +2381,24 @@ body.is-ready .exterior-hint {
 }
 .ma-vis {
   display: none;
+}
+.ma-neu:not([hidden]) {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 11;
+  padding: 12px 16px;
+  min-height: 44px;
+  white-space: nowrap;
+  font: 600 14px/1.3 Arial, sans-serif;
+  border: 1px solid #c4b18d;
+  background: #182229;
+  color: #fff;
+  cursor: pointer;
+}
+#facade-img.ma-fehlt {
+  opacity: 0;
 }
 .is-css-fullscreen .ic-expand {
   display: none;
@@ -2392,6 +2420,11 @@ button:focus-visible,
 .floor-rail-btn:focus-visible {
   outline: 3px solid #ffbf84 !important;
   outline-offset: 2px;
+}
+#floor-panel #panel-body:focus-visible,
+#floor-panel #panel-close:focus-visible {
+  outline: 3px solid #ffbf84 !important;
+  outline-offset: -3px !important;
 }
 .floor:focus-visible,
 .hotspot:focus-visible path {
@@ -2485,7 +2518,7 @@ button:focus-visible,
     background: #1e2428;
   }
 }
-@media (max-width: 767px) and (orientation: portrait) {
+@media (orientation: portrait) {
   #stage-frame,
   #entry-media,
   #interior-frame {
@@ -2502,18 +2535,25 @@ button:focus-visible,
         #000 91%,
         transparent);
   }
+  .stage-backdrop,
+  .interior-backdrop,
+  .scene-video::before {
+    background:
+      linear-gradient(
+        #182229,
+        #30383d 45%,
+        #141b20) !important;
+    filter: none;
+    transform: none;
+    opacity: 1;
+  }
   .scene-video::before {
     content: "";
     position: absolute;
-    top: -6%;
-    right: -6%;
-    bottom: -6%;
-    left: -6%;
-    background: #11100f url(assets/facade/facade-blur.webp) center / cover no-repeat;
-    filter: blur(44px) saturate(.8) brightness(.42);
-  }
-  [data-hotspot=kitchen-bathroom] {
-    display: none !important;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
   }
   .scene-intro.is-hidden {
     transition: opacity .38s linear, visibility 0s linear .38s;
@@ -2523,6 +2563,7 @@ button:focus-visible,
     right: 0;
     bottom: 0;
     left: 0;
+    transform: none;
     width: 100% !important;
     height: 100% !important;
     overflow: hidden;
@@ -2551,6 +2592,26 @@ button:focus-visible,
         #12191b26 49%,
         #12191bec 78%,
         #101619 100%);
+  }
+  #scene-intro .intro-shade::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background:
+      linear-gradient(
+        90deg,
+        #19232a calc(64% - 41vh),
+        transparent calc(64% - 21vh));
+    background:
+      linear-gradient(
+        90deg,
+        #19232a calc(64% - 41svh),
+        transparent calc(64% - 21svh));
+    -webkit-mask-image: linear-gradient(#000 29%, transparent 41%);
+    mask-image: linear-gradient(#000 29%, transparent 41%);
   }
   #intro-frame .intro-content {
     top: auto !important;
@@ -2595,6 +2656,11 @@ button:focus-visible,
   #intro-cta {
     margin-top: 14px;
     font-size: 12px;
+  }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  [data-hotspot=kitchen-bathroom] {
+    display: none !important;
   }
   .floor-glow {
     display: none;
@@ -2688,14 +2754,16 @@ button:focus-visible,
   :root {
     --rail-h:70px;
   }
+  .floor-rail {
+    grid-template-columns: 1fr repeat(3, minmax(44px, 1fr)) 1.18fr;
+  }
   .floor-rail .floor-rail-label {
     font-size: 11px;
     line-height: 1.2;
     letter-spacing: 0;
     text-transform: none;
     color: #fff;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .floor-rail .floor-rail-btn {
     min-height: 54px;
@@ -2714,10 +2782,6 @@ button:focus-visible,
     grid-template-rows: 48px minmax(0, 1fr);
     overflow: hidden;
   }
-  #panel-body:focus-visible {
-    outline: 3px solid #ffbf84;
-    outline-offset: -3px;
-  }
   #floor-panel .panel-grip {
     grid-row: 1;
     padding: 6px 52px 0 12px;
@@ -2732,7 +2796,7 @@ button:focus-visible,
     overscroll-behavior: contain;
     touch-action: pan-y;
     padding: 0 16px;
-    scroll-padding-bottom: 62px;
+    scroll-padding-bottom: 96px;
   }
   #panel-body .panel-eyebrow {
     position: absolute;
@@ -2747,8 +2811,7 @@ button:focus-visible,
     pointer-events: none;
   }
   #panel-body .panel-num {
-    font-size: 30px;
-    margin: 4px 0 0;
+    display: none;
   }
   #panel-body .panel-title {
     font-size: 22px;
@@ -2771,12 +2834,77 @@ button:focus-visible,
   #panel-body .panel-footnote {
     margin: 10px 0 12px;
   }
-  #panel-body .panel-cta {
-    background: #1c2327;
-    z-index: 3;
-    margin-top: 12px;
+  #panel-body .panel-availability {
+    margin-top: 6px;
+    padding: 6px 0 0;
+    font: 400 13px/1.35 Arial, sans-serif;
+    letter-spacing: 0;
+  }
+  #panel-body .panel-chips {
+    margin-top: 5px;
+  }
+  #panel-body .ma-daten {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid #ffffff2b;
+  }
+  #panel-body .ma-daten > * {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  #panel-body .ma-daten .panel-chips {
+    gap: 4px;
+  }
+  #panel-body .chip {
+    font-size: 12px;
+    letter-spacing: .05em;
+    padding: 3px 6px;
+  }
+  #panel-body .panel-specs {
+    margin-top: 6px;
+    padding: 6px 0 2px;
+    gap: 10px;
+  }
+  #panel-body .spec-label {
+    font-size: 11px;
+    letter-spacing: .035em;
+    color: #eee6d6;
+  }
+  #panel-body .spec-value {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+  #panel-body .ma-eintritt {
     position: sticky;
     bottom: 0;
+    background: #161c20;
+    z-index: 3;
+    padding: 6px 0;
+  }
+  #panel-body .ma-muster {
+    margin: 0 0 6px;
+    line-height: 1.25;
+  }
+  #panel-body .ma-eintritt .panel-cta {
+    position: static;
+    box-shadow: none;
+    margin: 0;
+    background: #232d32;
+    padding: 10px;
+    letter-spacing: .035em;
+    min-height: 44px;
+  }
+  #panel-body:focus-visible .ma-eintritt {
+    bottom: 3px;
+  }
+  #panel-body .ma-eintritt .panel-cta:focus-visible {
+    outline-offset: -3px;
   }
 }
 @media (pointer: coarse) {
@@ -2786,7 +2914,10 @@ button:focus-visible,
 }
 @media (max-width: 767px) and (orientation: portrait) and (max-height: 600px) {
   #floor-panel {
-    max-height: 56dvh;
+    max-height: 59dvh;
+  }
+  #panel-body .panel-desc {
+    margin-top: 28px;
   }
 }
 @supports not (bottom:max(0px, 1px)) {
@@ -2801,6 +2932,13 @@ button:focus-visible,
       max-height: calc(100vh - 72px);
     }
   }
+}
+.scene-exterior.is-entering .floor-dim.is-entry {
+  opacity: .24;
+}
+.scene-exterior.is-video-playing .floor-svg,
+.scene-exterior.is-video-playing .floor-tag {
+  transition: opacity .42s linear;
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-intro,
@@ -2868,5 +3006,46 @@ body .scene-exterior.panel-open .exterior-hint {
   }
   .hotspot-label-cta {
     font-size: 17px;
+  }
+}
+@media (max-width: 767px) and (orientation: portrait), (max-height: 550px) and (orientation: landscape) {
+  #panel-body .ma-eintritt {
+    position: sticky;
+    bottom: 0;
+    background: #161c20;
+    z-index: 3;
+    padding: 6px 0;
+  }
+  #panel-body .ma-eintritt .panel-cta {
+    position: static;
+    margin: 0;
+  }
+  #panel-body .ma-eintritt {
+    margin-top: 28px;
+  }
+  #panel-body .ma-eintritt::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 26px;
+    pointer-events: none;
+    background: linear-gradient(transparent, #161c20);
+  }
+}
+@media (orientation: portrait) {
+  [data-hotspot=kitchen-bathroom] {
+    display: none !important;
+  }
+  #interior-hint {
+    display: none;
+  }
+  .scene-exterior {
+    background:
+      linear-gradient(
+        #182229,
+        #30383d 45%,
+        #141b20);
   }
 }

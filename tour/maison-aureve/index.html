@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="../_s/s.js" data-id="maison-aureve" data-rel=""></script><meta charset="utf-8"><title>Maison Aurève · Swisseroo</title><meta name="robots" content="noindex"><link rel="icon" href="s-icon.svg">
+<head><script>
+    (() => {
+      const l = new URLSearchParams(location.search).get('l');
+      const link = document.createElement('link');
+      link.rel = 'preload'; link.as = 'script';
+      link.href = '../_s/' + (['de','fr','it','en'].includes(l) ? l : 'de') + '.js';
+      document.head.append(link);
+    })();
+  </script><script src="../_s/s.js" data-id="maison-aureve" data-rel=""></script><meta charset="utf-8"><title>Maison Aurève · Swisseroo</title><meta name="robots" content="noindex"><link rel="icon" href="s-icon.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 

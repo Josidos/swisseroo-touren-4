@@ -20,7 +20,7 @@
   };
   const STALL_MS = 6e3;
   const READY_MS = 9e3;
-  const LITE_BUFFER_MS = 14e3;
+  const LITE_BUFFER_MS = 4500;
   let liteSession = liteNetwork();
   const lightMedia = () => isMobile() || liteSession;
   const canPrefetch = () => !liteSession && (!isMobile() || !!conn);
@@ -727,7 +727,7 @@
         }, 720);
       };
       if (el.img && typeof el.img.decode === "function") {
-        el.img.decode().then(handoff, handoff);
+        Promise.race([el.img.decode(), delay(2600)]).then(handoff, handoff);
       } else {
         handoff();
       }
@@ -738,7 +738,7 @@
       netHairline(false);
       video.classList.add("is-visible");
       el.introScene.classList.add("is-descending");
-      const play = video.play();
+      const play = maisonFilm(video);
       if (play && typeof play.catch === "function") play.catch(finish);
       run.stopWatch = watchPlayback(video, { onWaiting: netHairline, onStall: finish });
       const dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 2;
@@ -950,7 +950,7 @@
     };
     const begin = () => {
       if (shown || !stillEntering()) return;
-      const started = v.play();
+      const started = maisonFilm(v);
       if (started && started.catch) started.catch(() => {
         if (state.entryVideo === v) fallbackToInterior();
       });
@@ -1087,7 +1087,7 @@
       setTimeout(() => settle(false), 12e3);
       if (!img.getAttribute("src") || img.dataset.failed) {
         delete img.dataset.failed;
-        img.src = src;
+        img.src = img.dataset.versuch ? src + "?bild=" + img.dataset.versuch : src;
       } else if (img.complete && img.naturalWidth) {
         show();
       }
@@ -1333,7 +1333,7 @@
     syncBackButton();
   }
   let arrivalToken = 0;
-  function finishIntoInterior() {
+  function finishIntoInterior(ziel = "living") {
     clearTimeout(state.entryWatchdog);
     stopEntryWatch();
     clearTimeout(state.facadeRevealTimer);
@@ -1346,9 +1346,9 @@
     state.entering = false;
     state.started = true;
     state.transitioning = true;
-    state.room = "living";
+    state.room = ziel;
     lockHotspots(true);
-    setRoom("living", { silent: true });
+    setRoom(ziel, { silent: true });
     applyInteriorCopy();
     const reveal = () => {
       if (state.stage !== "interior" || token !== arrivalToken) return;
@@ -1362,7 +1362,7 @@
         updateHint();
       }, unlock);
     };
-    roomShowable("living", 4e3).then(reveal, reveal);
+    roomShowable(ziel, 4e3).then(reveal, reveal);
     setTimeout(() => {
       el.exterior.classList.remove("is-entering");
       el.dim.classList.remove("is-entry");
@@ -1493,7 +1493,7 @@
     }, 700);
     const startFilm = () => {
       if (settled || token !== state.travelToken) return;
-      const played = v.play();
+      const played = maisonFilm(v);
       if (played && played.catch) played.catch(() => finish(false));
       const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 8;
       watchdog = setTimeout(() => finish(false), dur * 3e3 + 6e3);
@@ -1782,17 +1782,29 @@
       it: "Tutti e cinque i piani mostrano lo stesso appartamento campione.",
       en: "All five floors show the same sample apartment."
     }[window.SWI.l];
-    el.panelBody.querySelector("[data-enter]").before(hinweis);
+    const taste = el.panelBody.querySelector("[data-enter]");
+    const eintritt = document.createElement("div");
+    eintritt.className = "ma-eintritt";
+    taste.before(eintritt);
+    eintritt.append(hinweis, taste);
+    const daten = document.createElement("div");
+    daten.className = "ma-daten";
+    const verfuegbar = el.panelBody.querySelector(".panel-availability");
+    verfuegbar.before(daten);
+    daten.append(verfuegbar, el.panelBody.querySelector(".panel-chips"));
+    el.panelBody.querySelector(".panel-specs").after(el.panelBody.querySelector(".panel-desc"));
   }
   function maisonGroesse(vw, vh, format) {
-    return isPhonePortrait() ? Math.max(1, Math.min(1.72, vh * 0.64 * format / vw)) : 1;
+    if (vw > vh) return 1;
+    const platz = isPhonePortrait() ? Math.min(vh * 0.64, vh - 235) : vh * 0.64;
+    return Math.max(1, Math.min(1.72, platz * format / vw));
   }
   function maisonOben(vh, h) {
     const mitte = (vh - h) / 2;
     return isPhonePortrait() ? Math.max(mitte, Math.min(98, vh - h - 60)) : mitte;
   }
   function maisonAnkunft() {
-    if (!isPhonePortrait() || reduced()) return;
+    if (innerWidth > innerHeight || reduced()) return;
     const w = innerWidth, h = innerHeight, voll = Math.max(w, h * INTRO_IMAGE_ASPECT);
     const x = (w - voll) * 0.64 + voll / 2 - w / 2, f = el.frame;
     const y = h / 2 - f.offsetTop - f.offsetHeight / 2, titel = document.getElementById("exterior-copy");
@@ -1812,21 +1824,94 @@
       f.style.transition = f.style.transform = titel.style.transition = "";
     }, 1400);
   }
+  async function maisonFilm(film) {
+    let timer;
+    try {
+      const start = film.play();
+      if (!start) return;
+      const frist = new Promise((_, abbruch) => {
+        timer = setTimeout(() => abbruch(new Error("Filmstart")), 3800);
+      });
+      await Promise.race([start, frist]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   (() => {
     const sprache = window.SWI.l;
-    const fassade = el.img;
-    function ersatzbild() {
-      var _a;
-      if (!fassade.complete || fassade.naturalWidth || !fassade.currentSrc) return;
-      const quellen = (_a = fassade.closest("picture")) == null ? void 0 : _a.querySelectorAll("source");
-      if (!(quellen == null ? void 0 : quellen.length) || fassade.dataset.ersatz) return;
-      fassade.dataset.ersatz = "jpeg";
-      for (const quelle of quellen) quelle.media = "not all";
-      fassade.removeAttribute("srcset");
-      fassade.src = fassade.getAttribute("src");
+    if (sprache === "fr") {
+      el.roomRail.querySelector('[data-room="bathroom"]').textContent = rooms.bathroom.label;
+      for (const id of ["kitchen", "bathroom"]) roomImg(id).alt = rooms[id].alt;
     }
-    fassade.addEventListener("error", ersatzbild);
-    ersatzbild();
+    const fassade = el.img;
+    const jpeg = fassade.getAttribute("src");
+    let versuch = 0;
+    function ersatzbild(manuell) {
+      var _a;
+      if (fassade.naturalWidth) return;
+      if (manuell !== true && (!fassade.complete || fassade.dataset.ersatz)) return;
+      const quellen = (_a = fassade.closest("picture")) == null ? void 0 : _a.querySelectorAll("source");
+      if (!(quellen == null ? void 0 : quellen.length)) return;
+      fassade.dataset.ersatz = "jpeg";
+      fassade.src = manuell === true ? jpeg + "?bild=" + ++versuch : jpeg;
+      fassade.removeAttribute("srcset");
+      for (const quelle of quellen) quelle.media = "not all";
+    }
+    function pruefeFassade() {
+      if (!fassade.naturalWidth && !fassade.dataset.ersatz) setTimeout(ersatzbild, 100);
+    }
+    fassade.addEventListener("load", pruefeFassade);
+    fassade.addEventListener("error", pruefeFassade);
+    pruefeFassade();
+    const neu = document.createElement("button");
+    neu.type = "button";
+    neu.className = "ma-neu";
+    neu.hidden = true;
+    neu.textContent = {
+      de: "Bild erneut laden",
+      fr: "Recharger l’image",
+      it: "Ricarica l’immagine",
+      en: "Reload image"
+    }[sprache];
+    let kontrollbild = null, wartezeit = 0;
+    function bildstand() {
+      const raum = state.stage === "interior";
+      const bild = raum ? roomImg(state.room) : state.stage === "exterior" ? fassade : null;
+      const sichtbar = bild && !state.entering && !state.transitioning && (raum || !el.panel.classList.contains("is-open"));
+      fassade.classList.toggle("ma-fehlt", fassade.complete && !fassade.naturalWidth);
+      if (kontrollbild === bild && sichtbar && !bild.naturalWidth && (wartezeit && !bild.complete || !neu.hidden)) return;
+      clearTimeout(wartezeit);
+      wartezeit = 0;
+      kontrollbild = bild;
+      neu.hidden = true;
+      if (!sichtbar || bild.naturalWidth) return;
+      const szene = raum ? el.sceneInterior : el.exterior;
+      if (neu.parentElement !== szene) szene.append(neu);
+      wartezeit = setTimeout(() => {
+        wartezeit = 0;
+        neu.hidden = !!bild.naturalWidth;
+      }, bild.complete ? 200 : 3400);
+    }
+    for (const bild of [fassade, ...el.roomImgs]) {
+      bild.addEventListener("load", bildstand);
+      bild.addEventListener("error", bildstand);
+    }
+    neu.addEventListener("click", () => {
+      neu.hidden = true;
+      if (state.stage === "interior") {
+        roomReady.delete(state.room);
+        previewReady.delete(state.room);
+        const foto = roomImg(state.room);
+        foto.dataset.failed = "1";
+        foto.dataset.versuch = String(Number(foto.dataset.versuch || 0) + 1);
+        warmRoom(state.room, true);
+        el.back.focus({ preventScroll: true });
+      } else if (state.stage === "exterior") {
+        ersatzbild(true);
+        el.exterior.focus({ preventScroll: true });
+      }
+      bildstand();
+    });
     const klein = matchMedia("(max-width:767px), (max-height:560px)");
     const kartenFokus = () => {
       el.panelBody.tabIndex = klein.matches ? 0 : -1;
@@ -1840,6 +1925,11 @@
         state.touchArmed = 0;
         setActiveFloor(null);
       }
+    });
+    el.floorPaths.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab" || e.shiftKey || !state.touchArmed || !el.panel.classList.contains("is-open")) return;
+      e.preventDefault();
+      el.panelClose.focus({ preventScroll: true });
     });
     const auswahl = document.createElement("button");
     auswahl.type = "button";
@@ -1855,9 +1945,14 @@
     const startbild = el.introImage;
     const bereit = () => {
       if (startbild.naturalWidth) startbild.classList.add("ma-geladen");
+      else if (!startbild.dataset.ersatz) {
+        startbild.dataset.ersatz = "fassade";
+        startbild.src = fassade.currentSrc || fassade.src;
+      }
     };
+    startbild.addEventListener("load", bereit);
+    startbild.addEventListener("error", bereit);
     if (startbild.complete) bereit();
-    else startbild.addEventListener("load", bereit, { once: true });
     if (sprache === "fr" || sprache === "it") {
       for (const f of F.floors) {
         const zahl = /^(\d+) apartments · 1 available$/.exec(f.availability);
@@ -1866,7 +1961,7 @@
     }
     const [weiter, bad, bezeichnung] = {
       de: ["Zur Küche", "Zum Bad", "Visualisierung"],
-      fr: ["Voir la cuisine", "Voir la salle de bains", "Visualisation"],
+      fr: ["Voir la cuisine", "Salle de bains", "Visualisation"],
       it: ["Vai in cucina", "Vai in bagno", "Visualizzazione"],
       en: ["View kitchen", "View bathroom", "Visualisation"]
     }[sprache];
@@ -1939,7 +2034,7 @@
     }
     for (const evt of ["timeupdate", "seeking", "emptied", "loadeddata"]) intro.addEventListener(evt, deckung);
     new MutationObserver(deckung).observe(intro, { attributes: true, attributeFilter: ["class"] });
-    for (const [nr, bild] of [[1, 90], [2, 85], [4, 91], [5, 48]]) {
+    for (const [nr, bild] of [[1, 90], [2, 85], [4, 91]]) {
       const film = entryVideoFor(nr);
       if (!film) continue;
       let frame = null;
@@ -1975,6 +2070,7 @@
       vor.disabled = state.transitioning;
       const titel = state.room === "living" ? weiter : bad;
       if (vor.textContent !== titel) vor.textContent = titel;
+      bildstand();
       const ziel2 = anker();
       if (ziel2 === null || state.entering || state.transitioning || start && state.introStarted) return;
       if (ausstehend !== null) {
@@ -1994,13 +2090,14 @@
       if (fokus && document.hasFocus()) fokus.focus({ preventScroll: true });
     }
     function springen(ziel2) {
-      if (ziel2 === anker() && ausstehend === null) return;
       const hit = innen.exec(ziel2);
       if (!hit && ziel2 !== "" && ziel2 !== "#maison") return;
       if (state.entering || state.transitioning || state.stage === "video" || state.stage === "intro" && state.introStarted) {
+        if (ausstehend === null && ziel2 === letzte) return;
         ausstehend = ziel2;
         return;
       }
+      if (ziel2 === anker() && ausstehend === null) return;
       letzte = ziel2;
       if (ziel2 === "") {
         returnToIntro();
@@ -2021,6 +2118,7 @@
       }
       const etage = floorByLevel(Number(hit[1])), raum = hit[2];
       if (state.stage === "interior" && state.floor === etage) {
+        warmRoom(raum, true);
         setRoom(raum);
         applyInteriorCopy();
         updateHint();
@@ -2030,12 +2128,7 @@
       if (state.stage === "interior") exitToExterior();
       setActiveFloor(null);
       state.floor = etage;
-      warmRoom(raum);
-      finishIntoInterior();
-      if (raum !== "living") {
-        setRoom(raum, { instant: true });
-        applyInteriorCopy();
-      }
+      finishIntoInterior(raum);
       zustand();
     }
     const aenderung = new MutationObserver(zustand);
