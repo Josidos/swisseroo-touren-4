@@ -1736,19 +1736,36 @@
     const bereit = v.readyState >= 2 && (geladen || kurz || bekannt && ende >= dauer * 0.75);
     return { bereit, geladen };
   }
+  let maisonLadeabbruch = null;
   function maisonEinflug(v, nochAktiv, zeigen) {
     stopEntryWatch();
     const frist = performance.now() + 15e3;
     let gestartet = false, anfang = 0, dekoderSeit = 0;
     const hinweis = document.getElementById("ma-laden");
+    const zurueck = document.getElementById("ma-zurueck");
     function warten(an) {
       hinweis.hidden = !an;
+      zurueck.hidden = !an || maisonLadeabbruch !== abbrechen;
       netHairline(an);
     }
     function aufraeumen() {
+      maisonLadeabbruch = null;
       clearInterval(takt);
       clearTimeout(state.entryNetTimer);
       warten(false);
+    }
+    function abbrechen() {
+      if (!nochAktiv()) return;
+      state.entering = false;
+      stopEntryWatch();
+      clearTimeout(state.facadeRevealTimer);
+      releaseFloorAcknowledgement();
+      v.classList.remove("is-selected");
+      maisonEinflugFreigeben();
+      state.entryVideo = null;
+      el.dim.classList.remove("is-entry");
+      el.exterior.classList.remove("is-entering");
+      openPanel();
     }
     const ausfall = () => {
       if (state.entryVideo === v && state.entering) fallbackToInterior();
@@ -1765,7 +1782,9 @@
         if (v.currentTime > 0.04) v.currentTime = 0;
         anfang = v.currentTime;
         gestartet = true;
-        maisonFilm(v).catch(ausfall);
+        maisonFilm(v).catch(() => {
+          if (maisonLadeabbruch === abbrechen) ausfall();
+        });
       }
       if (gestartet && !v.seeking && v.currentTime - anfang >= 1 / 24) {
         aufraeumen();
@@ -1784,6 +1803,8 @@
     }
     const takt = setInterval(pruefen, 50);
     state.entryStopWatch = aufraeumen;
+    maisonLadeabbruch = abbrechen;
+    if (parent !== window) parent.postMessage({ maisonStart: state.activeFloor }, "*");
     state.entryNetTimer = setTimeout(() => {
       if (nochAktiv()) warten(true);
     }, 600);
@@ -1879,7 +1900,16 @@
       it: "Caricamento del volo…",
       en: "Loading fly-through…"
     }[sprache];
-    document.body.append(ladetext);
+    const zurueck = document.createElement("button");
+    zurueck.id = "ma-zurueck";
+    zurueck.type = "button";
+    zurueck.hidden = true;
+    zurueck.textContent = { de: "Zurück", fr: "Retour", it: "Indietro", en: "Back" }[sprache];
+    zurueck.addEventListener("click", () => ladeabbruch());
+    const ladeleiste = document.createElement("div");
+    ladeleiste.id = "ma-ladeleiste";
+    ladeleiste.append(ladetext, zurueck);
+    document.body.append(ladeleiste);
     if (sprache === "fr") {
       el.roomRail.querySelector('[data-room="bathroom"]').textContent = rooms.bathroom.label;
       for (const id of ["kitchen", "bathroom"]) roomImg(id).alt = rooms[id].alt;
@@ -2062,6 +2092,11 @@
     });
     for (const ev of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(ev, vollText);
     document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && ladeabbruch()) {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        return;
+      }
       if (ev.key === "Escape" && ersatz()) {
         ev.stopImmediatePropagation();
         ev.preventDefault();
@@ -2130,11 +2165,23 @@
       const fokus = start ? el.introCta : raum ? el.back : el.exterior;
       if (fokus && document.hasFocus()) fokus.focus({ preventScroll: true });
     }
-    function springen(ziel2) {
+    function ladeabbruch(verlauf = false) {
+      var _a;
+      if (!maisonLadeabbruch || !state.entering || state.stage !== "exterior") return false;
+      ausstehend = null;
+      maisonLadeabbruch();
+      letzte = anker();
+      zustand();
+      (_a = el.panelBody.querySelector("[data-enter]")) == null ? void 0 : _a.focus({ preventScroll: true });
+      if (!verlauf && parent !== window) parent.postMessage({ maisonAbbruch: true }, "*");
+      return true;
+    }
+    function springen(ziel2, verlauf = false) {
       const hit = innen.exec(ziel2);
       if (!hit && ziel2 !== "" && ziel2 !== "#maison") return;
+      if ((verlauf || ziel2 !== letzte) && ladeabbruch(verlauf)) return;
       if (state.entering || state.transitioning || state.stage === "video" || state.stage === "intro" && state.introStarted) {
-        if (ausstehend === null && ziel2 === letzte) return;
+        if (!verlauf && ausstehend === null && ziel2 === letzte) return;
         ausstehend = ziel2;
         return;
       }
@@ -2178,8 +2225,10 @@
       aenderung.observe(elmt, { attributes: true, attributeFilter: ["class", "disabled"] });
     }
     addEventListener("message", (e) => {
-      var _a;
-      if (e.source === parent && typeof ((_a = e.data) == null ? void 0 : _a.maisonZiel) === "string") springen(e.data.maisonZiel);
+      var _a, _b;
+      if (e.source !== parent) return;
+      if ((_a = e.data) == null ? void 0 : _a.maisonAbbruch) ladeabbruch();
+      else if (typeof ((_b = e.data) == null ? void 0 : _b.maisonZiel) === "string") springen(e.data.maisonZiel, e.data.verlauf);
     });
     const ziel = location.hash;
     if (ziel && (ziel === "#maison" || innen.test(ziel))) springen(ziel);
