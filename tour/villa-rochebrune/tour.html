@@ -3,6 +3,10 @@
 <head><style>
     html[data-vr-laden]::after{content:attr(data-vr-laden);position:fixed;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);max-width:85%;width:max-content;border-radius:28px;padding:12px 18px;color:#fff;background:#17141fee;font:16px/1.3 system-ui,sans-serif;text-align:center}
     html[data-vr-laden] body>*:not(.stage),#heroDay:not([src]){visibility:hidden}
+    /* Die Vorschau folgt derselben Kamerabewegung wie das scharfe Bild. */
+    body:not(.cvfly) #cam{background:url("./bild-hero_day.webp") center/cover no-repeat}
+    #heroDay:not(.vrDa){opacity:0}
+    @media(prefers-reduced-motion:no-preference){#heroDay.vrDa{transition:opacity .25s}}
   </style><script>
     const brLang=new URLSearchParams(location.search).get('l');
     document.documentElement.dataset.vrLaden=({de:'Rundgang wird geladen …',fr:'Chargement de la visite…',it:'Caricamento della visita…',en:'Loading the tour…'})[brLang]||'Loading the tour…';
@@ -640,6 +644,7 @@ body.vrInnen .top .nav{margin-left:auto}
     $('#litDay').setAttribute('href',src);
     document.documentElement.style.setProperty('--vrTag','url('+src+')');
   }
+  $('#heroDay').addEventListener('load',e=>e.currentTarget.classList.add('vrDa'),{once:true});
   $('#heroDay').addEventListener('error',()=>{
     if(HERO_DAY.endsWith(brTagHD))brTagbild(brTagKlein);
   },{once:true});

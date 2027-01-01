@@ -18,7 +18,7 @@
     if (/(^|-)(2g|3g)$/.test(conn.effectiveType || "")) return true;
     return typeof conn.downlink === "number" && conn.downlink > 0 && conn.downlink < 5;
   };
-  const STALL_MS = 6e3;
+  const STALL_MS = 950;
   const READY_MS = 9e3;
   const LITE_BUFFER_MS = 4500;
   let liteSession = liteNetwork();
@@ -37,12 +37,12 @@
     };
     const id = setInterval(() => {
       const now = performance.now();
-      if (document.hidden || video.paused || video.ended) {
+      if (document.hidden) {
         lastProgress = now;
         lastT = video.currentTime;
         return;
       }
-      if (video.currentTime !== lastT) {
+      if (!video.seeking && video.currentTime - lastT >= 1 / 24) {
         lastT = video.currentTime;
         lastProgress = now;
         setWaiting(false);
@@ -54,7 +54,7 @@
         stop();
         onStall();
       }
-    }, 200);
+    }, 50);
     function stop() {
       if (stopped) return;
       stopped = true;
@@ -809,7 +809,7 @@
     }
   }
   function applyRoomSources() {
-    if (state.stage === "intro" || maisonOhneFilm()) return;
+    if (state.stage !== "interior" || maisonOhneFilm()) return;
     el.roomVideos.forEach((v) => {
       const pair = I.films && I.films[v.id];
       if (!pair) return;
@@ -861,7 +861,7 @@
     });
   }
   function primeEntryVideo(level) {
-    if (maisonOhneFilm()) return Promise.resolve(false);
+    if (maisonEinflugAus()) return Promise.resolve(false);
     const v = entryVideoFor(Number(level));
     const floor = floorByLevel(Number(level));
     if (!v || !floor || !floor.entryVideo) return Promise.resolve(false);
@@ -917,15 +917,15 @@
   }
   function startEntryVideo(v) {
     if (state.stage !== "exterior") return;
-    if (maisonOhneFilm()) {
+    if (maisonEinflugAus()) {
       finishIntoInterior();
       return;
     }
-    if (liteSession) abortEntryLoads(v);
+    abortEntryLoads(v);
     ensureEntrySource(v);
     warmRoom("living");
-    v.playbackRate = 1;
-    if (v.readyState >= 1) {
+    if (!liteSession || v.playbackRate !== 1) v.playbackRate = 1;
+    if (v.readyState >= 1 && (!liteSession || v.currentTime > 0.1)) {
       try {
         v.currentTime = 0;
       } catch (_) {
@@ -948,60 +948,7 @@
         revealVideo();
       }
     };
-    const begin = () => {
-      if (shown || !stillEntering()) return;
-      const started = maisonFilm(v);
-      if (started && started.catch) started.catch(() => {
-        if (state.entryVideo === v) fallbackToInterior();
-      });
-      preloadInterior();
-      watchFirstFrame();
-      stopEntryWatch();
-      state.entryStopWatch = watchPlayback(v, {
-        onWaiting: netHairline,
-        onStall: () => {
-          if (state.entryVideo === v) fallbackToInterior();
-        }
-      });
-    };
-    const watchFirstFrame = () => {
-      let fired = false;
-      const go = () => {
-        if (fired) return;
-        fired = true;
-        afterFrame(show);
-      };
-      if (v.requestVideoFrameCallback) {
-        v.requestVideoFrameCallback(go);
-        const backstop = () => {
-          if (fired || shown || state.entryVideo !== v || state.stage !== "exterior") return;
-          if (v.readyState >= 2) go();
-          else setTimeout(backstop, 100);
-        };
-        setTimeout(backstop, 300);
-      } else if (v.readyState >= 2) {
-        go();
-      } else {
-        v.addEventListener("loadeddata", go, { once: true });
-        v.addEventListener("canplay", go, { once: true });
-      }
-    };
-    if (liteSession && v.readyState < 4) {
-      startLoading(v);
-      clearTimeout(state.entryNetTimer);
-      state.entryNetTimer = setTimeout(() => {
-        if (stillEntering()) netHairline(true);
-      }, 400);
-      whenBuffered(v, LITE_BUFFER_MS).then((ok) => {
-        clearTimeout(state.entryNetTimer);
-        if (!stillEntering()) return;
-        netHairline(false);
-        if (ok || v.readyState >= 3) begin();
-        else fallbackToInterior();
-      });
-    } else {
-      begin();
-    }
+    maisonEinflug(v, stillEntering, show);
   }
   function stopEntryWatch() {
     if (state.entryStopWatch) state.entryStopWatch();
@@ -1120,6 +1067,10 @@
   const roomShowable = (id, capMs) => Promise.race([onlySuccess(prepareRoomImage(id)), onlySuccess(warmRoom(id)), delay(capMs)]);
   function preloadInterior() {
     if (maisonOhneFilm()) return;
+    if (state.stage !== "interior") {
+      warmRoom("living", true);
+      return;
+    }
     applyRoomSources();
     if (state.prewarmed) return;
     state.prewarmed = true;
@@ -1342,7 +1293,6 @@
     el.exterior.classList.remove("is-video-playing");
     const token = ++arrivalToken;
     state.stage = "interior";
-    applyRoomSources();
     state.entering = false;
     state.started = true;
     state.transitioning = true;
@@ -1356,6 +1306,8 @@
       const unlock = reduced() ? 340 : 480;
       setTimeout(() => {
         if (state.stage !== "interior" || token !== arrivalToken) return;
+        maisonEinflugFreigeben();
+        preloadInterior();
         state.transitioning = false;
         lockHotspots(false);
         syncBackButton();
@@ -1374,6 +1326,7 @@
     if (!edge) return;
     const token = ++state.travelToken;
     applyRoomSources();
+    warmRoom(to, true);
     const acknowledging = source || null;
     state.transitioning = true;
     lockHotspots(true);
@@ -1759,6 +1712,84 @@
     if (!el.introImage.complete && conn && conn.downlink > 0 && conn.downlink <= 2) return true;
     return liteSession && measuredLinkIsSlow();
   }
+  function maisonEinflugAus() {
+    if (!maisonOhneFilm()) return false;
+    if (reduced() || forcedNetwork || conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType))) return true;
+    const dateien = performance.getEntriesByType("resource");
+    const bild = dateien.find((e) => e.name.includes("/first.jpg") && e.transferSize > 0);
+    if (!bild || bild.responseEnd <= bild.responseStart) return true;
+    let bytes = 0;
+    for (const e of dateien) {
+      if (e.transferSize > 0 && e.responseStart >= bild.responseStart && e.responseEnd <= bild.responseEnd) {
+        bytes += e.encodedBodySize || e.transferSize;
+      }
+    }
+    return bytes * 8 / (bild.responseEnd - bild.responseStart) < 2e3;
+  }
+  function maisonEinflugBereit(v) {
+    const bereiche = v.buffered;
+    const dauer = v.duration;
+    const ende = bereiche.length && bereiche.start(0) < 0.1 ? bereiche.end(0) : 0;
+    const bekannt = Number.isFinite(dauer) && dauer > 0;
+    const geladen = bekannt && (ende >= dauer - 0.05 || !bereiche.length && v.readyState === 4);
+    const kurz = bekannt && dauer <= 2.1 && !bereiche.length && v.readyState >= 3;
+    const bereit = v.readyState >= 2 && (geladen || kurz || bekannt && ende >= dauer * 0.75);
+    return { bereit, geladen };
+  }
+  function maisonEinflug(v, nochAktiv, zeigen) {
+    stopEntryWatch();
+    const frist = performance.now() + 15e3;
+    let gestartet = false, anfang = 0, dekoderSeit = 0;
+    const hinweis = document.getElementById("ma-laden");
+    function warten(an) {
+      hinweis.hidden = !an;
+      netHairline(an);
+    }
+    function aufraeumen() {
+      clearInterval(takt);
+      clearTimeout(state.entryNetTimer);
+      warten(false);
+    }
+    const ausfall = () => {
+      if (state.entryVideo === v && state.entering) fallbackToInterior();
+    };
+    function pruefen() {
+      if (!nochAktiv() || v.error) return ausfall();
+      if (document.hidden) {
+        dekoderSeit = 0;
+        return;
+      }
+      const jetzt = performance.now();
+      const { bereit, geladen } = maisonEinflugBereit(v);
+      if (!gestartet && bereit) {
+        if (v.currentTime > 0.04) v.currentTime = 0;
+        anfang = v.currentTime;
+        gestartet = true;
+        maisonFilm(v).catch(ausfall);
+      }
+      if (gestartet && !v.seeking && v.currentTime - anfang >= 1 / 24) {
+        aufraeumen();
+        state.entryStopWatch = watchPlayback(v, { onWaiting: warten, onStall: ausfall });
+        afterFrame(zeigen);
+        preloadInterior();
+        return;
+      }
+      if (geladen) {
+        if (!dekoderSeit) dekoderSeit = jetzt;
+        if (jetzt - dekoderSeit >= STALL_MS) ausfall();
+      } else {
+        dekoderSeit = 0;
+        if (jetzt >= frist) ausfall();
+      }
+    }
+    const takt = setInterval(pruefen, 50);
+    state.entryStopWatch = aufraeumen;
+    state.entryNetTimer = setTimeout(() => {
+      if (nochAktiv()) warten(true);
+    }, 600);
+    startLoading(v);
+    pruefen();
+  }
   function maisonZeigen(level) {
     if (!finePointer() || state.entering || state.stage !== "exterior") return;
     clearTimeout(state.leaveTimer);
@@ -1825,20 +1856,30 @@
     }, 1400);
   }
   async function maisonFilm(film) {
-    let timer;
-    try {
-      const start = film.play();
-      if (!start) return;
-      const frist = new Promise((_, abbruch) => {
-        timer = setTimeout(() => abbruch(new Error("Filmstart")), 3800);
-      });
-      await Promise.race([start, frist]);
-    } finally {
-      clearTimeout(timer);
-    }
+    return film.play();
+  }
+  function maisonEinflugFreigeben() {
+    const film = state.entryVideo;
+    if (!film || !film.hasAttribute("src")) return;
+    film.pause();
+    state.primedVideos.delete(film);
+    film.removeAttribute("src");
+    film.preload = "none";
+    film.load();
   }
   (() => {
     const sprache = window.SWI.l;
+    const ladetext = document.createElement("div");
+    ladetext.id = "ma-laden";
+    ladetext.hidden = true;
+    ladetext.setAttribute("role", "status");
+    ladetext.textContent = {
+      de: "Einflug wird geladen …",
+      fr: "Chargement du survol…",
+      it: "Caricamento del volo…",
+      en: "Loading fly-through…"
+    }[sprache];
+    document.body.append(ladetext);
     if (sprache === "fr") {
       el.roomRail.querySelector('[data-room="bathroom"]').textContent = rooms.bathroom.label;
       for (const id of ["kitchen", "bathroom"]) roomImg(id).alt = rooms[id].alt;

@@ -339,7 +339,7 @@ body:has(#lb.on){overflow-y:hidden}
 #vrStart{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 17px;background:#a74422;color:white;font:500 14px var(--sans);border:0;border-radius:28px;cursor:pointer;white-space:nowrap}
 #vrStart:hover{background:#833419}
 /* Im Rahmen bleibt die Anfrage in der äusseren Leiste erreichbar. */
-body.vrInnen a[href="#enquire"]{display:none}
+body.vrInnen a[href="#enquire"],body.vrInnen #storyWrap a.pill[href="#enquire"]{display:none}
 body:not(.vrInnen) #vrStart{display:none}
 #storyWrap #load{background:#211812 url('bild-hero_day.webp') center/cover;color:transparent;transition:opacity .24s}
 #storyWrap .cap:not(.center)::before{content:"";position:absolute;inset:-46px -20% -48px -30%;background:radial-gradient(ellipse closest-side,#160d08a6,#160d0880 65%,transparent);z-index:-1;pointer-events:none}
