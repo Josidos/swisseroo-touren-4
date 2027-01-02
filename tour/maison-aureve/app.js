@@ -23,7 +23,6 @@
   const LITE_BUFFER_MS = 4500;
   let liteSession = liteNetwork();
   const lightMedia = () => isMobile() || liteSession;
-  const canPrefetch = () => !liteSession && (!isMobile() || !!conn);
   const sourceFor = (pair) => pair ? lightMedia() ? pair.mobile || pair.desktop : pair.desktop || pair.mobile : "";
   function watchPlayback(video, { stallMs = STALL_MS, onWaiting, onStall }) {
     let lastT = video.currentTime;
@@ -709,7 +708,6 @@
         el.introScene.classList.add("is-hidden");
         document.body.classList.add("has-arrived");
         state.stage = "exterior";
-        window.setTimeout(scheduleBackgroundPrefetch, 900);
         window.setTimeout(() => {
           if (introRun !== run || state.stage === "intro") return;
           video.classList.remove("is-visible");
@@ -835,7 +833,6 @@
       }
     });
     applyRoomSources();
-    if (state.stage === "exterior" && !state.entering) scheduleBackgroundPrefetch();
   }
   const entrySourceFor = (floor) => sourceFor({ desktop: floor.entryVideo, mobile: floor.entryVideoMobile });
   function ensureEntrySource(v) {
@@ -848,7 +845,7 @@
   function abortEntryLoads(except) {
     el.entryVideos.forEach((o) => {
       if (o === except || !o.getAttribute("src")) return;
-      if (o.readyState >= 4) return;
+      if (o.readyState >= 4 && o.networkState !== 2) return;
       if (!state.primedVideos.has(o) && o.networkState !== 2) return;
       o.pause();
       o.removeAttribute("src");
@@ -865,26 +862,13 @@
     const v = entryVideoFor(Number(level));
     const floor = floorByLevel(Number(level));
     if (!v || !floor || !floor.entryVideo) return Promise.resolve(false);
-    if (liteSession) abortEntryLoads(v);
+    abortEntryLoads(v);
     ensureEntrySource(v);
     if (!state.primedVideos.has(v)) {
       state.primedVideos.add(v);
       startLoading(v);
     }
     return whenBuffered(v, 2e4);
-  }
-  function scheduleBackgroundPrefetch() {
-    if (!canPrefetch() || state.stage !== "exterior") return;
-    prefetch.list.length = 0;
-    el.entryVideos.forEach((v) => {
-      queuePrefetch(() => {
-        if (state.stage !== "exterior" || state.entering) return null;
-        return primeEntryVideo(v.dataset.level);
-      });
-    });
-    queuePrefetch(() => {
-      if (state.stage === "exterior" && !state.entering) preloadInterior();
-    });
   }
   const currentEntryVideo = () => state.entryVideo;
   function enterFloor(level) {
@@ -1713,18 +1697,22 @@
     return liteSession && measuredLinkIsSlow();
   }
   function maisonEinflugAus() {
+    var _a, _b;
+    if (reduced() || (conn == null ? void 0 : conn.saveData) || query.get("lite") === "1") return true;
     if (!maisonOhneFilm()) return false;
-    if (reduced() || forcedNetwork || conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType))) return true;
-    const dateien = performance.getEntriesByType("resource");
-    const bild = dateien.find((e) => e.name.includes("/first.jpg") && e.transferSize > 0);
-    if (!bild || bild.responseEnd <= bild.responseStart) return true;
-    let bytes = 0;
-    for (const e of dateien) {
-      if (e.transferSize > 0 && e.responseStart >= bild.responseStart && e.responseEnd <= bild.responseEnd) {
-        bytes += e.encodedBodySize || e.transferSize;
+    const dateien = (((_b = (_a = window.performance) == null ? void 0 : _a.getEntriesByType) == null ? void 0 : _b.call(_a, "resource")) || []).filter((e) => e.transferSize > 0 && e.responseEnd > e.responseStart);
+    const bilder = dateien.filter((e) => (e.encodedBodySize || e.transferSize) >= 6e4);
+    const start = bilder.find((e) => /\/first\.jpg(?:[?#]|$)/.test(e.name));
+    const messungen = start ? [start] : bilder.filter((e) => /\/facade-\d+\.(?:avif|webp|jpg)(?:[?#]|$)/.test(e.name));
+    return messungen.length > 0 && messungen.every((bild) => {
+      let bytes = 0;
+      for (const e of dateien) {
+        if (e.responseStart >= bild.responseStart && e.responseEnd <= bild.responseEnd) {
+          bytes += e.encodedBodySize || e.transferSize;
+        }
       }
-    }
-    return bytes * 8 / (bild.responseEnd - bild.responseStart) < 2e3;
+      return bild.responseEnd - bild.responseStart > bytes / 250;
+    });
   }
   function maisonEinflugBereit(v) {
     const bereiche = v.buffered;
@@ -1787,10 +1775,20 @@
         });
       }
       if (gestartet && !v.seeking && v.currentTime - anfang >= 1 / 24) {
+        let panorama = function() {
+          if (!maisonEinflugBereit(v).geladen) return;
+          v.removeEventListener("progress", panorama);
+          if (state.entryVideo === v && state.entering) preloadInterior();
+        };
         aufraeumen();
-        state.entryStopWatch = watchPlayback(v, { onWaiting: warten, onStall: ausfall });
+        const stoppen = watchPlayback(v, { onWaiting: warten, onStall: ausfall });
+        state.entryStopWatch = () => {
+          v.removeEventListener("progress", panorama);
+          stoppen();
+        };
         afterFrame(zeigen);
-        preloadInterior();
+        if (geladen) panorama();
+        else v.addEventListener("progress", panorama);
         return;
       }
       if (geladen) {
@@ -2228,7 +2226,14 @@
       var _a, _b;
       if (e.source !== parent) return;
       if ((_a = e.data) == null ? void 0 : _a.maisonAbbruch) ladeabbruch();
-      else if (typeof ((_b = e.data) == null ? void 0 : _b.maisonZiel) === "string") springen(e.data.maisonZiel, e.data.verlauf);
+      else if (typeof ((_b = e.data) == null ? void 0 : _b.maisonZiel) === "string") {
+        const ziel2 = e.data.maisonZiel;
+        springen(ziel2, e.data.verlauf);
+        if (e.data.verlauf && e.data.maisonWiederholen && state.stage === "exterior" && !state.entering && state.activeFloor && ziel2 === "#maison/" + state.activeFloor) {
+          acknowledgeFloor(state.activeFloor);
+          enterFloor(state.activeFloor);
+        }
+      }
     });
     const ziel = location.hash;
     if (ziel && (ziel === "#maison" || innen.test(ziel))) springen(ziel);
